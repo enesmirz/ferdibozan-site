@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ferdi Bozan | Portfolyo</title>
+  <meta name="description" content="Ferdi Bozan: Ford Otosan'da Operational Efficiency & Planning Team Member. Deneyim, yetenekler, projeler ve iletişim bağlantıları.">
+  <meta name="theme-color" content="#0b0d12">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://ferdibozan.com.tr/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ferdi Bozan | Portfolyo">
+  <meta property="og:description" content="Web siteleri, dijital projeler ve iletişim bağlantıları.">
+  <meta property="og:url" content="https://ferdibozan.com.tr/">
+  <meta property="og:image" content="https://ferdibozan.com.tr/foto.jpg">
+  <meta property="og:locale" content="tr_TR">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230b0d12'/><text x='50' y='68' font-size='56' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23ff7a1a'>F</text></svg>">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Ferdi Bozan",
+    "jobTitle": "Operational Efficiency & Planning Team Member",
+    "worksFor": { "@type": "Organization", "name": "Ford Otosan" },
+    "url": "https://ferdibozan.com.tr/",
+    "image": "https://ferdibozan.com.tr/foto.jpg",
+    "sameAs": [
+      "https://tr.linkedin.com/in/ferdi-bozan-1b560658",
+      "https://github.com/ferdibozan"
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #11151d;
+      --card: #141821;
+      --card-hover: #1a2030;
+      --border: #232a3a;
+      --text: #eef1f6;
+      --muted: #9aa3b5;
+      --accent: #ff7a1a;
+      --accent-2: #ffb347;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: -240px;
+      right: -160px;
+      width: 760px;
+      height: 760px;
+      background: radial-gradient(circle, rgba(255,122,26,.16), transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+    .wrap { position: relative; z-index: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 22px; }
+
+    /* ---------- Üst menü ---------- */
+    header.top {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11,13,18,.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 700; letter-spacing: -.01em; text-decoration: none;
+    }
+    .brand .mark {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b0d12; display: grid; place-items: center; font-weight: 800; font-size: 16px;
+    }
+
+    .nav ul { display: flex; gap: 6px; list-style: none; }
+    .nav ul a {
+      display: block; padding: 8px 14px; border-radius: 999px;
+      text-decoration: none; color: var(--muted); font-size: .92rem; font-weight: 500;
+      transition: color .15s ease, background .15s ease;
+    }
+    .nav ul a:hover { color: var(--text); background: var(--card); }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 48px;
+      align-items: center;
+      padding: 64px 0 48px;
+    }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: .8rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--accent);
+    }
+    .eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--accent); border-radius: 2px; }
+
+    h1 {
+      margin-top: 16px;
+      font-size: clamp(2.4rem, 6.4vw, 4rem);
+      line-height: 1.05;
+      font-weight: 800;
+      letter-spacing: -.03em;
+    }
+    h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .lead { margin-top: 20px; max-width: 520px; font-size: 1.1rem; color: var(--muted); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 13px 22px; border-radius: 999px;
+      font-weight: 600; font-size: .95rem; text-decoration: none;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--card-hover); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #0b0d12; }
+    .btn.primary:hover { background: var(--accent-2); border-color: var(--accent-2); }
+    .btn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+
+    .portrait { justify-self: center; position: relative; }
+    .portrait::before {
+      content: ""; position: absolute; inset: -14px; border-radius: 40px;
+      background: linear-gradient(135deg, rgba(255,122,26,.55), rgba(255,179,71,.08));
+      filter: blur(28px); opacity: .55; z-index: 0;
+    }
+    .portrait .frame {
+      position: relative; z-index: 1;
+      width: 220px; height: 220px; border-radius: 32px; overflow: hidden;
+      border: 1px solid var(--border);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center;
+      font-size: 84px; font-weight: 800; color: #0b0d12;
+      box-shadow: 0 24px 60px rgba(0,0,0,.45);
+    }
+    .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    /* ---------- Bölümler ---------- */
+    section { padding: 64px 0; border-top: 1px solid var(--border); }
+
+    .section-head { margin-bottom: 32px; }
+    .section-head h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); letter-spacing: -.02em; line-height: 1.2; }
+    .section-head p { margin-top: 8px; color: var(--muted); max-width: 560px; }
+
+    /* ---------- Hakkında ---------- */
+    .about { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: start; }
+    .about p { color: var(--muted); font-size: 1.04rem; }
+    .about p + p { margin-top: 14px; }
+
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .fact {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+    }
+    .fact strong { display: block; font-size: 1.7rem; letter-spacing: -.02em; color: var(--accent); line-height: 1.1; }
+    .fact span { display: block; margin-top: 6px; font-size: .86rem; color: var(--muted); }
+
+    /* ---------- Deneyim zaman çizelgesi ---------- */
+    .timeline { position: relative; list-style: none; padding-left: 28px; }
+    .timeline::before {
+      content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px;
+      background: linear-gradient(var(--accent), var(--border));
+    }
+    .timeline li { position: relative; padding-bottom: 28px; }
+    .timeline li:last-child { padding-bottom: 0; }
+    .timeline li::before {
+      content: ""; position: absolute; left: -28px; top: 7px; width: 14px; height: 14px;
+      border-radius: 50%; background: var(--bg); border: 3px solid var(--accent);
+    }
+    .timeline li.current::before { background: var(--accent); box-shadow: 0 0 0 5px rgba(255,122,26,.18); }
+    .timeline .date { font-size: .82rem; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+    .timeline h3 { margin-top: 4px; font-size: 1.15rem; letter-spacing: -.01em; }
+    .timeline .org { color: var(--muted); font-size: .96rem; margin-top: 2px; }
+
+    /* ---------- Eğitim + yetenekler ---------- */
+    .edu { display: grid; gap: 14px; margin-bottom: 40px; }
+    .edu .item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px;
+      display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .edu h3 { font-size: 1.05rem; }
+    .edu p { color: var(--muted); font-size: .92rem; margin-top: 2px; }
+    .edu .years { color: var(--accent); font-weight: 600; font-size: .88rem; white-space: nowrap; }
+
+    .skill-groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .skill-group {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+    }
+    .skill-group h3 { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; font-weight: 600; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chips span {
+      font-size: .86rem; padding: 6px 12px; border-radius: 999px;
+      background: rgba(255,122,26,.1); color: var(--text); border: 1px solid rgba(255,122,26,.22);
+    }
+
+    /* ---------- Proje kartları ---------- */
+    .projects { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+    a.project {
+      display: flex; flex-direction: column;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; text-decoration: none;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    a.project:hover, a.project:focus-visible { transform: translateY(-4px); border-color: var(--accent); background: var(--card-hover); }
+
+    .thumb {
+      height: 150px; display: grid; place-items: center; position: relative; overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .thumb svg { width: 52px; height: 52px; position: relative; z-index: 1; color: #fff; }
+    .thumb.nexora { background: radial-gradient(circle at 30% 20%, #3b2a6b, #14102b 70%); }
+    .thumb.elifba { background: radial-gradient(circle at 70% 20%, #0f5a4a, #0a1f1c 70%); }
+    .thumb::after {
+      content: ""; position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1px);
+      background-size: 18px 18px; opacity: .5;
+    }
+
+    .project .body { padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .project h3 { font-size: 1.25rem; letter-spacing: -.01em; }
+    .project p { color: var(--muted); font-size: .96rem; flex: 1; }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .tags span {
+      font-size: .76rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+      background: rgba(255,122,26,.12); color: var(--accent);
+    }
+
+    .visit {
+      margin-top: 8px; display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 600; font-size: .92rem; color: var(--text);
+    }
+    .visit svg { width: 16px; height: 16px; transition: transform .18s ease; }
+    a.project:hover .visit svg { transform: translate(3px, -3px); color: var(--accent); }
+
+    /* ---------- Profil (açılır başlıklar) ---------- */
+    .profile-summary { color: var(--muted); max-width: 680px; margin-bottom: 24px; font-size: 1.04rem; }
+
+    .acc { display: grid; gap: 12px; }
+    details.acc-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      transition: border-color .2s ease;
+    }
+    details.acc-item[open] { border-color: rgba(255,122,26,.5); }
+    details.acc-item summary {
+      list-style: none; cursor: pointer; padding: 18px 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      font-weight: 600; font-size: 1.05rem;
+    }
+    details.acc-item summary::-webkit-details-marker { display: none; }
+    details.acc-item summary:hover { color: var(--accent); }
+    details.acc-item .chev { width: 20px; height: 20px; flex: none; color: var(--muted); transition: transform .2s ease, color .2s ease; }
+    details.acc-item[open] .chev { transform: rotate(180deg); color: var(--accent); }
+    .acc-body { padding: 4px 20px 22px; }
+    .acc-body p { color: var(--muted); font-size: 1rem; }
+    .acc-body p + p { margin-top: 12px; }
+    .acc-body .edu { margin-bottom: 0; }
+    .acc-body .edu .item, .acc-body .skill-group { background: var(--surface); }
+
+    /* ---------- İletişim ---------- */
+    .contact-card {
+      background: linear-gradient(135deg, var(--card), var(--surface));
+      border: 1px solid var(--border); border-radius: 24px;
+      padding: 40px 32px; text-align: center;
+    }
+    .contact-card h2 { font-size: clamp(1.5rem, 4vw, 2rem); letter-spacing: -.02em; }
+    .contact-card p { margin: 10px auto 0; max-width: 460px; color: var(--muted); }
+    .contact-card .actions { justify-content: center; }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0 40px; color: var(--muted); font-size: .86rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+    /* ---------- Mobil ---------- */
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 36px; padding: 40px 0 32px; text-align: center; }
+      .eyebrow { justify-content: center; }
+      .lead { margin-left: auto; margin-right: auto; }
+      .actions { justify-content: center; }
+      .portrait { order: -1; }
+      .portrait .frame { width: 168px; height: 168px; border-radius: 28px; font-size: 64px; }
+      .projects { grid-template-columns: 1fr; }
+      .about { grid-template-columns: 1fr; text-align: left; }
+      .skill-groups { grid-template-columns: 1fr; }
+      section { padding: 48px 0; }
+      .contact-card { padding: 32px 22px; }
+    }
+
+    @media (max-width: 640px) {
+      .brand span:last-child { display: none; }
+      .nav { gap: 8px; }
+      .nav nav { overflow-x: auto; scrollbar-width: none; }
+      .nav nav::-webkit-scrollbar { display: none; }
+      .nav ul a { white-space: nowrap; padding: 8px 10px; font-size: .86rem; }
+    }
+
+    @media (max-width: 420px) {
+      .nav ul a { padding: 8px 10px; }
+      .btn { width: 100%; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="top">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Ferdi Bozan ana sayfa">
+        <span class="mark">F</span>
+        <span>Ferdi Bozan</span>
+      </a>
+      <nav aria-label="Ana menü">
+        <ul>
+          <li><a href="#projeler">Projeler</a></li>
+          <li><a href="#profil">Profil</a></li>
+          <li><a href="#iletisim">İletişim</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap">
+
+      <!-- Hero -->
+      <div class="hero">
+        <div>
+          <span class="eyebrow">Operational Efficiency &amp; Planning · Ford Otosan</span>
+          <h1>Merhaba, ben <span>Ferdi Bozan</span></h1>
+          <p class="lead">Web siteleri ve dijital projeler geliştiriyorum. Çalışmalarım aşağıda, mesleki özgeçmişim ise Profil bölümünde.</p>
+
+          <div class="actions">
+            <a class="btn primary" href="#projeler">Projeleri Gör</a>
+            <a class="btn" href="https://tr.linkedin.com/in/ferdi-bozan-1b560658" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              LinkedIn
+            </a>
+            <a class="btn" href="https://github.com/ferdibozan" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+
+        <div class="portrait">
+          <div class="frame">
+            F
+            <!-- Fotoğraf dosyanın içine gömülü. Paylaşım önizlemesi için foto.jpg de reponun ana dizininde dursun. -->
+            <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCADIAMgDASIAAhEBAxEB/8QAHQAAAAcBAQEAAAAAAAAAAAAAAAIDBAUGBwEICf/EAEUQAAECBAMGBAQEAgcGBwAAAAECAwAEBREGEiEHEyIxQVEUYXGBCCMykRVCUqFisRYkM0NywdFTgoOS4fAJFyUmc6LD/8QAHAEAAQUBAQEAAAAAAAAAAAAAAAIDBAUGAQcI/8QALREAAgICAQQCAQIGAwEAAAAAAAECAwQREgUTITEiQQYUIwckMjNRYRUWUoH/2gAMAwEAAhEDEQA/APnS6rPxqggKiOUL7rKMq1R3KkIKkpHvEXZIEUptmTawFuUKbqxGRRv5mOpSpR4VgX6dIXbZWUlS7CxtaBs4xFV+qr263vaFG0vOaIbAH6ibQ4bQhBB3awf2MLFemqfaFwfgSItSaL5nLEj9MOkZEj5Wg6aawmMgPXXtHQttAypN7QoA5UrNlzXjq0XGYKAtDdT7q1fJZQSPOCAlwHNnGkApDgrabvnNza/OCb9KuFCiPUwSzbeUrbQq4684TW6lr61I15ACOc9HQynHCDxntpCatE5f3hq7OZL5SCPIGE26oAfmJuIUnsSx6DlH5YMFI/Pb7wkHG3khaPtCqZTepGX8sOCAue5tpb1hZCCr9H/PCzFOWoHg0h6zTUITmKheACOS2nrcw6alVufQ2s+oiRQ2kIuEG/Yx1Sb6JOo6jSABq3TrW+cgEfVccoeIlmdLDMBzN7QolVsyLetzAAA07wAKpQEWVkQDyN19YUTocydQehhMnXp31g4KswT5QAKq4zxW5dTAgibkwIAKbkUfqgvhwlWZWoPQwqrhIhNTnEYjQHTuXKOGyfSDJWq4Ga+vKElLFoLmJ+mFpL7DWxZakhZ4R7m0dD7QH1JRfqTDddyU3QtQJsdCR7xecCbWsUbPAn+j0vQiW1XBm6NLTv7uJJ/aGLpyitwWxyuuttKTKejI9qh5C/Q8o6ppKePKPeNNxbt2xrtFbeYxBR8JKRMJ3ZcZw5KsqT6FDSbesZ4lp5w/htOa3rpNsibG8cptlP8AuR0P20QjJKp7GK1JI4eH/AIOlgrYU46labG2ptFmp+CKjlJm0FpXUD+7idktltWrM8iVDQbQ5y3musdeRFEivp10/oztc4tMsZRkkgneZwLkW6XhkpufmFHdoWAs50EDnG6y+wqepbb06/ZTMkcjyVHicQedvKIKew6iSzeGoU28W9AA2SkCE/qoj3/F2P2ZnLUuaedSy46i50CVC2p0heqbPK8xL+ITKFSED8mo+8aNI4cp06GJp5UxKneAAlPDe/KNQwvIzkkwzTqrIMTNKn1LT4xHPP8ApPaI9mWoPwSKujdxeTybKMTDLmR5pxKkG1iInqfPMlzdLVY8rxvG0PYuh+XcqMgkodYuQyBbMjty/ePO9VlpmUdUltgMOtGy2yeRESqMlXeSt6hgTxPCLGnMkcKo7xWKM3PrDKmza5yWC1/XaxT1hzmsbc7RMT2VYsj/AAD/AJ4PfX6zr2EJIXfhywa9gcpMdAVTqrzg4F4IDy1hUEAfVb0gA6kZj9WveDJFlZjYnzMcT2UCfImOhYCvpsLco4wFc4B7QIQvmuqBCTqKeXsycpNjAhz4VC/q/nBkSrIzaoPvDRL4KHgaHSOaEQ88MkcoKJUk5smkc5r7E8deUNklHfXzhRsKKjbUWtpCwlkJOiYUDIKkoRwqJ5wqPFPwhpsPKImSC2ykJzixPK47RuWzHZg+xSEzK2AuZcF8xIv7dozfANGbrGJZaWdZWoMHeuC1wSOUesMGSDbMpvFIypvYp7RXdQyHX4Rouj4ysfckEwps8psitE1M0Ftxy2gWcy1L79rRfqRgmQQd+9KtCYcNwUgcPpEnS5PM2jIlY72EWeQp5SkKyZU+cUndka3hCBAf0Npcyw4malwreLC1ko1VaHCsJUUpUp2nMHeC1kt5bCLOWm0AWv7QYAuFKcjgt1I0hUZtHdQ/wY9Wdl9PbmEqpCNxKuE+IlykKSlfMFsHp3MNafszp1Nk5iVst6UmFla0OK+k9wO4jaXaMFJOTQc9RrEFOyJaJyA6c7COPbOx4r0ZZVqS8xLplkrCii3GrW6OQ97R5i29bP3ZCbNVkZYOMrOdYSi1jHsaoS+ebzAEEG4J/wBIzXavhxmfoz2dsk2JsToTDuLY6p62VvUaFkQfg8PUma3E8UWyFempiw5LC6Vi/WIivUxdJqxASDkc1IiTU8lJKiojOi4tGorfJbMHZVwk0KZk3J5KToIVAITmUnTvDFSs3Gk69oM2td8qtRz0EObI49StAGqwfKO7xB6iGmYdwB56Qg7UZNn65sDyGsGwJDx2mbnfSDCbWUkIyIv+ZQiCdxHLDhaYKx3PKGq8SzQ4Wd21584NgWdK+EqWsk97QIpEzX3Hblc4tau14EJO7JdLef8AOYVbbuQhI1gyEqP5zD2nM53gkgkE6mGW1ElVw7jHtNpK5hIuLjyiQmaMlgBO66Xiy4apaFAXRmA7xJ1KmNIbV8ux72inty9W8S9owd18mjL35IoJXpaEMuqkD6tLCJ6rMJSCkd4hnRu1lZTcDtFjVPktlVfV25mj7GUMvVt6ZykFtJuUx6dwswh51cu3lASRYR5a2Oza0VaYlEHKXAQdR1tHp3BUwBW0IzhSXOUVXUG5WGn6Qv2tmuU5pptsJyXUsdDE6y9kQlvcru53F4h6eA6pCQft0i1ydNukKWqxtpmMQVBsuO79HGpJZQlZAsYTfKGFZFXKvIxK+FebTkQgLNrgJhsKUp50reslI7mHeGxDsI1T+ZBzhf3iOdbaUopXc389Ym6tPUalsLVOz0u0Ai5zOAaRnFV2jYb8UWZWcYmMhsSlwWH+8I66huV8V7EqslEvPHTKRoQTe0UfGTTMzIPBK7mx0MWyoVqnzxO6WjeI/KSLn36xWMTSu9pri2TzBvfkIaceM1oHNTgzx1tMpG7m3Voskj9I5+sUQ1KWQgZ3Dm5WSOUaLtEWl2pTGhtL3KiORjIp+WnJqad8OQEk2by9Y02JP9tbMP1COrHpD9eIUA/KlyD+pRhk5iGbCjme3Y5giGn4U6o/PmVFX6bQoilyyRxXUfOJP1srBJysl3MVzDi/TlCG8m3QkttFXtEo3LyzX9iyAOt4X35GiNBABDCn1V0hSjkCocIomoU9MqUe0SSRchQOU/zgpuFHWABBumSqebV/WBDhK03yrUfaBAc2idQ3rE5R5ZKnE8NheIloXObTL2iUk6miTKStvMU6ixisnZtbj5RbY9bjM1LDjKENG4AsLi0OK7lDWdCeYud5paKNLY7nWEEy7LSBbm4Yhqxi92au5OVVas41Qk6RSPGnK3k2aJ5cYVcRxW1y6FKzuga353HtFbmp2UIKkO59egiNna5KLJLLa136qiOcqcytP0IA6EHUd/2jQVVuEEZrJu7lnGBeNn9WMrjGUKFFCJhwA3HXpHqFeK6bhIS80tIM0s2bbAuok9oxmmbCpunYWpe0hnFCJ16XelnZuQDOVTbbh4T5jlG+UzB7L87/AEmmEIdW00bIULhsgc4g5Uk3tI0XT67aYcZIfyGLNqTsr4+k4WbeaXqFTawj7XtE7QdteOJOeEjiahS0qkAXWiYSoC8Z3PK2gYtwliLEeGqy546kOhuRkWG2w44wCC68QvnYGwTzMSuAsKtVDDFSxFjZ+vrnnKjuqLITrDYem2N3mu82gWR630hEatw2Pu6Ss4npHD2P5erC0g8FqAH0m9hDfEtZnJNhYdccA1NwbRj2En2sPYhYk5OXclmZhAXuVO7wtnqL9oueOZ+aWhphTpKH9LWvEHbTLOMOUNmQYvFOrk2qZxA5U6g0HCQ2l0tNg9BcX084KMZbJcFTC6JUsE0ym1BwNXYmm3nngh3+yWVEfmGoBN40hKZvxMpXJOUpypinoDaJZ6Vvm/jJBBv5+cV3aLs6o+0bGjePJlmfp0y4uUdn5KWnSJabdlxZpxQIC7pGnOJ9Cg4tyZXZStTXFeCOllYexe+4zhhLtOnJT65daCk6G18p1A9YsNQp0+xS1s1JkhSRoQOYtziYwxg6ZqWMJ7GM4S07M2aLbYskIHLXmfUxYsZyzIaNxfIk2v1iHJpz8DyT7fk8SVvBVRxVtFbwXIgofq7u5BSixSi2YrPsItmPfh8wNJUGp0XB0rMTVQoVLdqE1UXHyoOFsEqyp7aExPsSk83tbpkzTHC3Mvh1grCM27CxbOfIXjb3KVTaLjPwj0sGpCZoDqHQbFJDaLuE+qM0TqrJrx9DFOBCyM20fMdagtQV3EECYUmX5bxb6GN44lDqwiwtwXNoRKnj9Eo56kRbd6OtbMXdj2Kx6Qpa5gZVC1gfvHW5Sovj5SGx6m0O2aBOPcL0+w2FdL6x3vwX2Jhj2T8aEArL9INh5wRTrRN1rA94nqfs9magAE1ZhIJ5lVrRbqZsAnp1svtVenFNr3U6oX+w5xEt6pRj/wBTJ1fSMizzFGZJmW21cLl/IQI11vYLMIICn1rVbm3KqI9jaBEH/sGL/wCiSvx7Il50b/s6+Gj4e8WYela0/tQx5NodSVFdPwa8GNLXQlXFfW8WKr/Dv8I2HpdRmMZ7Skkc1u4XeV/+aY9B/BvUkyPw24IZLpQpcrMOZQevingTz56WjapqqIdypW4lQ7KF4+fut/xPv6b1S3BnU3GMtb3r7NDDpkp6kj5a4wwt8GlOfXL/APmbtDW+3za/o+22R7LVeMvrVD2PTLSnsH1HFExY2S5PyjLSbd+BRjQvj1fanPiQrDEg02A1KSQ+WkarLLalGw6m8U3BmxraHiiQTMSGH1IadQcrsy4GkkHr0j2TByoSwasuybXNJ6bE1UK2bp4bMkxI3KUtpp6Umm3S+twFso4m8hsL+sQAqCznbSlF1JNyE9LaxY9odCmcL4hnKBUEIE1TnnZd7Kq+osBr15GIqh0P8VU6hmbGaXI0WCUq0ub+142WN+5UmnsyeVqjJfj0z6Bs0GTxRgigzsmHWG53BDb7YaXbO7LBs3I631+/lF82dql6jQ25dxKFbxkZ7i+trG58yL+8Zp8H2KmavhqTwZiGabmZrCzb7LKgNXKc+m4v5trFj2ChFi2WTj1Hem8Nzd0P0eedp7wvootrIBHtaKq+HBvZtsa7vVRki0vYDpxnN8zJoZBuRkXa17Xtbly5xLmjLDX9TQu7YyZjzAtl087RKCdaXkShoXPWJuVpQmJJ1a8+rd7+cRJyfonqiL+TMdWx4XFlNl22bkOFOvW0XDFoU3PMB1orR0PKxiBp0muo7QJlQRdmnrCEi+t+8XjHlGW/SvELKEqscqkr1EJgkL3x9jagy6n02Qgk2zg3F4nVSzQUETMlLLWPzLbuRFT2Z1ha5xUvUCVgNh4LSOSNE2P2jTKs3KTEvnlFBYV1HOOwe3oanCM/ZGMBqUbBRusp+pKLCKHjao7pt93NmQUrIN4sU0VyylC5sdLDnFExo+65Tpi+TQFINodnBL0JlGOjKMKTsuranRp97eKS23MryhRGY7s8x5Rq+1l1pnBCq3LOocmkUp+UZN/qcmyloC/cNhR94zLY6xOTO0xUwwiXX+GUyYedLttAtSW/5GGm0LHiKzJy2H5N0/hlPdWsnlvHxcZr9h0hu6/tQ4jePZqMtfZh1ZwghtRQhEnLpBypAR09Yq0xhZtV/wCuLGtsqOUXusTOqsxSQDcEGK28rO75XvBhylr5FLmQj9EE1hallWV5cwo+ukSTGHKM0tH9TCj3UTDkJIg7ZssKzk+RibL0V9fgnKJTJBBTkk29DzCeX3jRqA8lARmQgX8h+0ZzTZqykpToka2i6UecSAnkLC+sZfqVfLezS4TfE0WTqSLBO8ItpzMCIiTmEbsG4vbtAjJShLZZqZpOwfa/hvCWynDOHqtVhJv0uTWh5t9pxrKtbqldv4o0pO3vAr7aXEYxpJ4M4zTaRcDyKYJtd2Q4MoeA6pV6VhumSU4xuih1oOAj5g5n/pHkdqn+KMzTTuW35R1xBZcupSmwdFa8r94yeH07pH5bZPqFcHtv/X2XNVtVdajoofxOTzlR2u1faM1My0zITlQ3cpuV6KQ00ADpp0idpfxZS1HpaKbT8JOzbjaA0VzM2MhISOQtyuYqe3hBlqHR5ZTZQBMr5N/w9IyJe4ShPzXN4eY5H/vlHuGD0yjJwq4XR2oLS/8Ahh8zOlg5M3S/YXHeJZzF+JKjiGdQ225U5pyZW20bpbJNyIjqXX5mih1Uohte/tcKv0htOrJdyquO14aq0PlGpojCutRj9GKyLnbbKT+zSdme2/E2zfGkhjGksywXLu5ZhgE2fYXwuNEHQ3B/YR67wBjaj4nxjU67h+6adiBtFUl2krClMOLTxNn0WI+fCuKyefnyt6RsPw0YoTS8amlvPFtM62EsnpnEMZNKnBtFl0nNlTNVt+z6ISGZ15oqvcdDzi7ypvL5VqXuyO+t+kZrhirh59lHO9ovb83uJVZWQlAbvnJH7xn1BvwbjvpRSM8xvR0IxB+KUGfm6dU1vNjfy67hQ809YaTuGMQ1lDH9IK9M1YNt33Eyd2llZJscjZHlzhKpbScISlQ8Gh1yemG7lYSd2i/a4B/lDxW2TB6JRp5VHQJsggoVN2I7aBN/tEqqhsTKm21biWrAVLlcONeHEihpUymyiAdQD5xeN6iXa4Dwr5GMVb2oeLcR/wC2ao24vQJRMNp0P/yWNvaLlh7Ei6mtEtPSU3JkgBsOgWI6WtDdlbgwfKrxL2SVZdyuqWnOD/CYz/GvFT3LK5i5zRbcTTSZVSUlRBTqdOkZLtMxVLUqjTEyt3QjrpeGoJyloYyJ/HZkclPzL2Paj4N9baGpTcupaJF+p1+0NKyXk5koa0AA9+sONlzAmmpqvTZG8qHiFcWnADlB9NI7iRTZWrIMov17RU5ln832h/Gq/lu4UaoPO8aV6a9IjytNvptDypuXdW0ogm/K8RqzxZeRPQxeU/0LwZ7Lmt6FF2zBKVD7wArUAEXhJOYn6Rp5R1Jsvnb/AHYlPWiLWiakUrWpCri8W+jsPKSi17xVaTYKb3treekaRhJlp5SUr0T5RmuqS7cW0ajp9bcUSlHw/XKvMt0+lS5mJl/RtreIbv8AcwI2nY5SZd7G1KbvcJQ+onnb5RAgR5P1D8mni3uvSNC6K6/DNM20Y3pjmzaseImW2E3aAU7wo/tEnmbX66R4xxLP4efX/wCoTcjMpbuWn0TSd62D0zBVzftyEefMQbUsd4gp7lMreKqpNyTliWXZpxxNx6xQp6orcWUst5QOZva8eg/i38Po9Ao7Pc2/9GZzfyOjH+NcTVts71HTJU78MmFuHfFZBnS/l08zpGWNVGZKloJGW/MjW0RpfdUtWdZKegPKE98oKzAx6VjYv6antezE5nUP1NvJDmZGZwrF7dj0hq79MKb3Nm/iHOF2pCbnAtbDYWEDXXWJcFr2V7fN7GBKSnLDmk1CYpE/L1KRfKJiWdDiSlVrWgjslONDM4zkHcmEg2vpY+sKlrWjsJcHyX0e8djG1uTxXSJOoMvf1mXAROtFdi2ep1849HImJCs0xK3XELC0grANjePk/g3GFbwbWEVKmPJOo3zJ/s3EDvHsrZZtqkq/LsM+J3a3BxMr0Ukg6xSZWG6/nA13T+pxur4z9mvYuwhKB01JhpxAbItugVfcDnBZbFWHJBgSjkguYfRYWEm9r66G8WCkYglXyph57OVgKGuhiVbqMg1vFeHb8l5QYi1XzgaGnIcV4ZSaNTPxytvVtEm+gOWCiWiyGh2yn+caFNqpVPlWW86FLQNFdTEaMTyaG3As2IGhAvFEr2OJKnsvTMxbNdbacy9fUQ1Y7LHsi5WRH79jvFeKJdb7ozLTuxYqJ0jzdjWrz2P69+GyZKpGTBC1EnKpdtBFhxHimpVNstIdcu7cXV59BF12dbNUydID81LjfPouSRY2PeHK/h5+yBKzuvgYrtKxZU9k0ph1mmy0s6ZiULTjbyOWtyP3ikTW26mzzQedo86h8i6sjwCfbyjTPicwRUa8/KN02VL7khLuOhCOeS3Tz8o8sJZUHChKOHlY8wb2se3/AEifThUZH7jXyKfLzsrEfBP4l/mNqUjMDN+FTRP6lOphsjHjLpKkU123YuRSFs5FlHMd4cS1gBmifDGhBaKp5ltnllyONUI4k014ejscG0Nho8dMdV6uCK2sJKOGI6Z0+8dePEUsmxejRJXavIMkK/CZgW52dH+kXGhfEBQaeCXKNPKNv9oj/SMDVcgweXz5wEn7xCu6Xj5C1YTsfq+RU/ie6dgHxIYaqGOpJh2UekQJZ/5sw82lN7aC+kCPGEoGzLKm1BCyjS1wD97QIx2f+B9Nyr3YafH/ACexVpWLbGrj/AlZP18x2iMd4QUoPMw7qLiN+8hpAyBdkmGJ5R6FCCgtoweTb3ZBL2Se8JoChChF44RlISrrDoycsSbgXPYw8p049JP7xpPSyxfSG2SwPFr0gyAQD5wmXoCenNzOM73qRyMRBaSn6U+0LSb6k8CuVtY4TqeG6uxhA4oeBLdp4bCxsY2LZvQV4nweXaU7uqxRHiGltpsXUL1srvGRpSVLOZFra6Rrfw5VVcviGZkHQrLM7sfvb/KGcj+2SMOzjaka9s32pTDLqqJiF9cvUZY7stvAgkDrbt5xpYxdPzDZTIuS76OZUhzl9v8AOKxjLZdR68pisLl3WnR8vfsEpWn1tzHvHKBsgxM382lY0bS0T9MzKG4Hbg5+pio1B+zTx7kfJK1DGiZRopeUVLVplbOY39OsZpVq/PVmqpll53HtAJdIuR2JP+Ua3K7AsTzi1KrWLWEMrNwJSWsVDyUsgj2i+YO2M4doISqWpoW51ddOZSj3vA2orSE9uc38jPNl+yaenHUVvEjATkIW23br0MbdM05EvKqQllA0tYCLdT6JLyEupKUG+QAC1rRFVhvfXSgWA1MR5bb2iTGpIxnEeGEVacWsM3WuyBbmD0t5k6R4n26poTW0usSVElm0tyjvhphTeid+EnfEW7HT1Ee6trGLZfZjgas41eUN5KNeHkEkXLk25o2B6aK9rdY+bE9MzMw+qZm3d7MPrW645e+Zazcq9ybxa9Pqf9RQ9Xtg/gIFPyx1PnAaVlISq33g4TxZlQVxH5gAT5iLTRQRHfiEJTlWtQ7QwmFoWeFQ+8SMrM7pISuTYd/4ev3hbxNMJu7IhtStL5dI5oe5pkECD9JEGb+sXUPQGLfK0STmspYS0pKxe8Pk4TllC6cnLtDVliXsehBv0UJaVoUooICVHkTAi8rwfmH9330ECGe5WPatKMoW+vuTCZRp6wZRV+aAsHJpEogCZTYXjiteLqI6Tm+npzgp/nCwHEsnOUqOXzhwtgJQpfblaCssWazBBsBeF2gp1sDdk5xAc2N0JVkufzw4bYzca16dgIPukNo4hYiEc6k6A6RzQc3oVRkTvCOQ/l1jetlez16j0VjED1xNTgQ6nKnkL3H/ANCIwZttCmlpJtnBBMfQbBmF2JjD+H2kXLZpco65YXDl5dJ9ucRMt6gWHTFzl5LRgNKMQUbwq1ALsAq/WJqQw5MSU6plEwvyzDSK1s+cFDxA9KKKy0XFpPlGxTdPRMsofZQoL7jrFP8AXg1Fb2IUvDq1lBeWFC3npE7IUdqWOfTNfUnqIjpByZaTxtEAaXBiTYnszqW8puT1gSFJv6Hj60JQ4ngKkcorlRaW40pYyosLlVv++x+0TdQUSssoQVZzyBim7Y8d0rZRs3q+Nasq65JgiUZUbKemTbdNgdbr59gPOFwh3HoZut7S5M8Y/GvtG/FsTU7ZpTJu0rh4GZqCknTxi03I/wCG3b3MeWnUoWrMvg7BGoHlEnV6pN16pT1VqU34mcnJhx2YUtdy44s3UL9hp9ojsuQ2zGw0B7xe019uGjIZdvfu5BLKg4GXsYA5iD9bQ+MHFK5WTrCRbdUdeXnDhKZYcSVpB63gniWTdOcaeUADmRm5+mFK2nMyOYQenpEg5jKc3dvD8xzMQpdatqsAdwOUEUEKByEEHrDTri/Y5GyS9Ey1juZYQErb8oEV12XCk5FJgQ32oi/1MxAm8cKjaBHQLm0LGwlrjLBpdvO4kK1ueQNrwCM54NB1MOUI3SRkHvCzjHSVoaaKFpUj+Em8BM2G0BCVEDpDfw6nOp9zeOiUWOJN7pgEgU6pw5t6T6iAVAIClKuock9YVLBKMrQKl9u0JKkZpZCla25WgAWYcStKmlNlCrWF+t+sfRD4cMZ0XFuzSg5qvKNz1KlTIzzL002Hs6CoJNiRwZAmPnX4OcXxZkZ+VzCzCaqySpDoCjzIJBPqesNW1dxD+Pe6ZbR9NKHKmcqNUea3a3EzZWylKwVEAcwAoxs+FSmeorRmE7t1BsUq7x8eZau4hkHxMycy+08PzJmFJP8AMCNgwB8ZW3LAIRIprzVYkE6Kkqq1vgkdgrQj2vECeE9eC3o6im/kfS+Ykdyo5nAhI53iHkv67XUIYX8mXb3rqrgJt5k6dOvtHkdH/iJS87RZhyf2b5KyhORhEtUMsj2+YV8fsI87bQNv+1DaLMPprmJZlmTJuiQpqwxLpR+k5NV+51hqvDk/ZNs6rTXD4ez6FbTPig2JbMm3VT+J2q3UWgu9MoromHR5Kctkb9yuPBXxKfEnXtudak1inIo9GpwJlKeh4O6nhLrhAALhBtysIyRTq3Lss8IUeQFgLwuzJMt8TiAtfUm8WNGLGspMjOsyPZEJG8Tu2WSSBu8yuwPSFmmptCd3k3ncnpEshCEkhCLH0g11HteJZX8SNsr+9ZWn/DrBSRf6iB5xLa508NhbWC5QTfg9bcoAGEvJy7qr/m7k/wCULqkkNjRAhS2UlQQhH+ccLiSPqQfSABLcpSM2UaQmQLZsusKkk37RwpuIA5DVbd05oEKKFvSBHPH+A5EURpBeE/mgRxtKi5bvDQsdNIUQE5YcoaWRlymDNoyXhwgG0OaEHEN5UhKfqhbLlT6DWCXTcDke8N35xaBuUpzEnWFAOc4H5hr05QYAn6U3A5kchEeQ4bqKbHsY4lTiwLfflb1gAkCppIzKctCRmZdH95r5GGwZTfM7MrP8LXWHMszI5eFnMv8AjEAHBOrUobppa+5ULiF3QFNK8Qnmk6AkfvHVKUG1fNDYA5aWhs7MG1kdRa51gASmHZNE6/MMye7ZyWDY1I1HXrrcwZKkv3ySby/K/MQdtSBwqZvfW55QRxp5o52VWSdbAwHNnEPTDCylEhY+Z5QbxU+vVMqUn1hRqpZSEugg94XS+y7rvPvAG0NQ5PqHHLX94IRUU3UlrSJHMgNFKVddISfabd+twgdgYDoyzVH/AGOvrBFKnc3Eyv0GsLKZZKuv3jol0/3cy4373gEDQz8wk5VNLH+IQdE4r8uvtDlSJ5JGZ5t0eYhMuSyVDfyxST1HKAUxRuZUvgVpeDlX5c3tCW5k1KG6dsrsTC243abq187QHEcsLawIKRmtAgFELzEHZUkvhQvygQIaXsWSTZuR2h5pl84ECHRAg4bJzQ0C0Z86hdUCBAAq22tQzLG87DtCqZZpf9vnseWuh9YECABREoy39AAH6R1gzjrLQFlXV5G8CBAAmlqZdVmUnK31NtYWEq0E5kcJ7d4ECABQMpH6ftHEtIvZdreQgQIBLG70khZKUFIhsuRW0ngVf0gQIDg2WZts9bCOh923Gux7QIEAscBzQ5jAQ6r0gQIBA8RxpGbl5QgbNuqQ6n5Z0BOpECBAKY2mZcMr3jS7jmIUanc4SHbwIEBxDhvRf1W9YECBAKP/2Q==" alt="Ferdi Bozan" width="220" height="220" onerror="this.remove()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Projeler -->
+      <section id="projeler">
+        <div class="section-head">
+          <h2>Projeler</h2>
+          <p>Geliştirdiğim web siteleri. Karta tıklayarak canlı siteyi açabilirsiniz.</p>
+        </div>
+
+        <div class="projects">
+          <a class="project" href="https://ferdibozan.github.io/nexora3/" target="_blank" rel="noopener">
+            <div class="thumb nexora" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="7" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="6" cy="18" r="1.6"/><path d="M9.6 10.4 6.2 7.2M14.3 10.6l3.4-2.6M14 14l3 2.8M10 14l-3 2.8"/></svg>
+            </div>
+            <div class="body">
+              <h3>NEXORA</h3>
+              <p>Merakın bağlantılara dönüştüğü kişisel bilim evreni. Keşiflerini, notlarını ve konular arasındaki bağlantıları tek bir bilgi haritasında toplar.</p>
+              <div class="tags"><span>Web uygulaması</span><span>TR / EN</span></div>
+              <span class="visit">Siteyi aç
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+              </span>
+            </div>
+          </a>
+
+          <a class="project" href="https://ferdibozan.github.io/KuranOgren/" target="_blank" rel="noopener">
+            <div class="thumb elifba" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M9 8h7M9 11h5"/></svg>
+            </div>
+            <div class="body">
+              <h3>Elif-Ba</h3>
+              <p>Adım adım Kuran okumayı öğreten eğitim sitesi. Başlangıç seviyesinden itibaren sade bir arayüzle ilerlemeyi hedefler.</p>
+              <div class="tags"><span>Eğitim</span><span>Web sitesi</span></div>
+              <span class="visit">Siteyi aç
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+              </span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Profil -->
+      <section id="profil">
+        <div class="section-head">
+          <h2>Profil</h2>
+        </div>
+        <p class="profile-summary">Ford Otosan'da Operational Efficiency &amp; Planning Team Member. Otomotiv sektöründe 20 yılı aşkın deneyim; Anadolu Üniversitesi İşletme mezunu. Ayrıntılar için başlıklara tıklayın.</p>
+
+        <div class="acc">
+          <details class="acc-item">
+            <summary>Hakkında <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="acc-body">
+              <p>Otomotiv sektöründe uzun yıllara dayanan deneyime sahip bir mühendislik ve planlama profesyoneliyim. İş hayatıma 2004'te Ford Otosan'da başladım; üretim, endüstri mühendisliği ve operasyonel verimlilik alanlarında farklı görevler üstlendim.</p>
+              <p>Bütçeleme, stratejik planlama, Excel ve veri görselleştirme gibi alanlarda çalışıyorum.</p>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary>Deneyim <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="acc-body">
+              <ol class="timeline">
+                <li class="current">
+                  <span class="date">Ocak 2021 – Devam ediyor</span>
+                  <h3>Industrial Engineering Specialist</h3>
+                  <p class="org">Ford Otosan · Tam zamanlı</p>
+                </li>
+                <li>
+                  <span class="date">Şubat 2009 – Ocak 2021</span>
+                  <h3>Plant Management Industrial Engineering Technician</h3>
+                  <p class="org">Ford Motor Company</p>
+                </li>
+                <li>
+                  <span class="date">Şubat 2008 – Şubat 2010</span>
+                  <h3>Manufacturing Engineering Technician</h3>
+                  <p class="org">Ford Otosan · Tam zamanlı</p>
+                </li>
+                <li>
+                  <span class="date">Ekim 2004 – Aralık 2007</span>
+                  <h3>Work Leader</h3>
+                  <p class="org">Ford Otosan · Tam zamanlı</p>
+                </li>
+              </ol>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary>Eğitim <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="acc-body">
+              <div class="edu">
+                <div class="item">
+                  <div>
+                    <h3>Anadolu Üniversitesi</h3>
+                    <p>İşletme Fakültesi · Business Administration and Management</p>
+                  </div>
+                  <span class="years">2010 – 2013</span>
+                </div>
+                <div class="item">
+                  <div>
+                    <h3>Kocaeli Üniversitesi</h3>
+                    <p>Otomotiv</p>
+                  </div>
+                  <span class="years">1997 – 1999</span>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="acc-item">
+            <summary>Yetenekler <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="acc-body">
+              <div class="skill-groups">
+                <div class="skill-group">
+                  <h3>Mühendislik ve üretim</h3>
+                  <div class="chips"><span>Yalın Üretim</span><span>İmalat</span><span>AutoCAD</span><span>Fusion 360</span><span>3B Baskı</span><span>Cura</span></div>
+                </div>
+                <div class="skill-group">
+                  <h3>Veri ve iş zekâsı</h3>
+                  <div class="chips"><span>Business Objects</span><span>Tableau</span><span>Veri Görselleştirme</span><span>İş Zekâsı</span><span>Research</span></div>
+                </div>
+                <div class="skill-group">
+                  <h3>Yönetim ve planlama</h3>
+                  <div class="chips"><span>Stratejik Planlama</span><span>Bütçeleme</span><span>Ekip Çalışması</span><span>Müşteri Hizmetleri</span><span>Duygusal Zeka</span><span>Public Speaking</span><span>Teaching</span></div>
+                </div>
+                <div class="skill-group">
+                  <h3>Ofis araçları</h3>
+                  <div class="chips"><span>Microsoft Office</span><span>Excel</span><span>Word</span><span>PowerPoint</span><span>Outlook</span><span>Windows</span></div>
+                </div>
+                <div class="skill-group">
+                  <h3>Tasarım ve medya</h3>
+                  <div class="chips"><span>Photoshop</span><span>Adobe Premiere Pro</span><span>Final Cut Pro</span><span>Görüntü Düzenleme</span><span>Dijital Fotoğrafçılık</span><span>HTML</span><span>Sosyal Medya</span></div>
+                </div>
+                <div class="skill-group">
+                  <h3>Diller</h3>
+                  <div class="chips"><span>İngilizce</span></div>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- İletişim -->
+      <section id="iletisim">
+        <div class="contact-card">
+          <h2>Birlikte çalışalım</h2>
+          <p>Mesleki geçmişim ve çalışmalarım için profillerime göz atabilir, bana oradan ulaşabilirsiniz.</p>
+          <div class="actions">
+            <a class="btn primary" href="https://tr.linkedin.com/in/ferdi-bozan-1b560658" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+              LinkedIn'de bağlantı kur
+            </a>
+            <a class="btn" href="https://github.com/ferdibozan" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+              GitHub profilim
+            </a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© <span id="year">2026</span> Ferdi Bozan</span>
+      <span>ferdibozan.com.tr</span>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
