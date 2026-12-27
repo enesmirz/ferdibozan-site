@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Kuantum Dolanıklığı — 3D İnteraktif Laboratuvar (Mobil Uyumlu)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root {
+      --bg: #05070d;
+      --bg-card: #0b101d;
+      --bg-panel: #0f1628;
+      --text: #eef2ff;
+      --text-muted: #94a3b8;
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --rose: #f43f5e;
+      --border: rgba(56, 189, 248, 0.22);
+      --three-bg: radial-gradient(circle at center, #0d152a 0%, #05070d 100%);
+      --fog-hex: 0x05070d;
+      --grid-hex: 0x1e293b;
+    }
+    :root[data-theme="light"] {
+      --bg: #eef1f8;
+      --bg-card: #ffffff;
+      --bg-panel: #e7ebf5;
+      --text: #10151f;
+      --text-muted: #5b6478;
+      --cyan: #0089c4;
+      --purple: #7c3aed;
+      --amber: #b45309;
+      --green: #047857;
+      --rose: #be123c;
+      --border: rgba(0, 110, 160, 0.22);
+      --three-bg: radial-gradient(circle at center, #dbe4f5 0%, #eef1f8 100%);
+      --fog-hex: 0xeef1f8;
+      --grid-hex: 0xc7d2e6;
+    }
+
+    body.lang-en .tr { display: none; }
+    body.lang-tr .en { display: none; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Mobil Dostu Yatay Kaydırılabilir Header */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(5, 7, 13, 0.9);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    }
+    .brand {
+      font-weight: 700; font-size: 1.05rem; white-space: nowrap;
+      display: flex; align-items: center; gap: 0.5rem;
+      color: var(--text); text-decoration: none;
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--cyan); box-shadow: 0 0 10px var(--cyan);
+    }
+    nav {
+      display: flex; gap: 1.1rem; overflow-x: auto;
+      scrollbar-width: none; -ms-overflow-style: none;
+      padding-bottom: 2px;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    nav a {
+      color: var(--text-muted); text-decoration: none; font-size: 0.82rem;
+      font-weight: 500; white-space: nowrap; padding: 0.25rem 0.5rem;
+      border-radius: 6px; transition: all 0.2s;
+    }
+    nav a:hover, nav a:active { color: var(--cyan); background: rgba(56,189,248,0.1); }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 1.25rem; }
+    section { padding: 5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+    .hero {
+      padding-top: 6.5rem; padding-bottom: 3.5rem;
+      display: grid; grid-template-columns: 1fr 1.15fr; gap: 2rem; align-items: center;
+    }
+    .badge {
+      display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem; color: var(--cyan); background: rgba(56,189,248,0.1);
+      border: 1px solid var(--border); padding: 0.28rem 0.7rem; border-radius: 99px;
+      margin-bottom: 0.85rem;
+    }
+    h1 {
+      font-size: 2.8rem; line-height: 1.15;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #ffffff 30%, #38bdf8 80%, #a855f7 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .lead { color: var(--text-muted); font-size: 1rem; margin-bottom: 1.4rem; }
+
+    .lab-grid {
+      display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; align-items: start;
+    }
+    .lab-grid.reverse .canvas-wrapper { order: -1; }
+
+    .sec-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem; color: var(--purple);
+      letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.35rem;
+    }
+    h2 {
+      font-size: 1.85rem; line-height: 1.25;
+      margin-bottom: 0.85rem;
+    }
+    .formula-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem; overflow-x: auto;
+      background: rgba(168, 85, 247, 0.08); border-left: 3px solid var(--purple);
+      padding: 0.7rem 0.9rem; border-radius: 0 8px 8px 0; margin: 1rem 0;
+      color: #e9d5ff;
+    }
+
+    .info-cards { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 1rem; }
+    .info-card {
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,0.06);
+      padding: 0.95rem 1.1rem; border-radius: 10px;
+    }
+    .info-card h4 {
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--cyan); margin-bottom: 0.3rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .info-card p { font-size: 0.9rem; color: var(--text-muted); }
+
+    /* 3D Canvas Container & Mobil Etkileşim Kilidi */
+    .canvas-wrapper {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+      position: relative;
+    }
+    .canvas-header {
+      padding: 0.65rem 1rem; background: var(--bg-panel);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem; color: var(--text-muted);
+    }
+    .three-box {
+      width: 100%; height: 390px; position: relative; cursor: grab;
+      background: var(--three-bg);
+      touch-action: pan-y; /* Mobilde dikey sayfa kaydırmasını korur */
+    }
+    .three-box.interactive-active {
+      touch-action: none; /* Etkileşim açıldığında 3D döndürmeye izin verir */
+    }
+    .three-box:active { cursor: grabbing; }
+
+    /* Mobil Dokunmatik Koruma Katmanı */
+    .touch-overlay {
+      display: none;
+      position: absolute; inset: 0; z-index: 10;
+      background: rgba(5, 7, 13, 0.35);
+      align-items: flex-end; justify-content: center;
+      padding-bottom: 1rem;
+      pointer-events: auto;
+    }
+    .touch-badge {
+      background: rgba(15, 22, 40, 0.92);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      padding: 0.45rem 0.95rem;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+
+    .controls-panel {
+      padding: 1rem; background: var(--bg-panel);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex; flex-direction: column; gap: 0.8rem;
+    }
+    .btn-row { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; }
+    button {
+      background: rgba(56, 189, 248, 0.12); color: var(--cyan);
+      border: 1px solid var(--border); padding: 0.65rem 1rem;
+      border-radius: 8px; font-weight: 600; min-height: 42px;
+      font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+    }
+    button:hover { background: var(--cyan); color: #05070d; }
+    button.primary { background: var(--cyan); color: #05070d; }
+    button.primary:hover { background: #7dd3fc; }
+    button.purple { background: rgba(168,85,247,0.15); color: #d8b4fe; border-color: rgba(168,85,247,0.4); }
+    button.purple:hover { background: var(--purple); color: #fff; }
+    button.amber { background: rgba(245,158,11,0.15); color: #fcd34d; border-color: rgba(245,158,11,0.4); }
+    button.amber:hover { background: var(--amber); color: #05070d; }
+
+    .slider-row {
+      display: flex; align-items: center; gap: 0.7rem; font-size: 0.85rem; color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+    input[type="range"] { flex: 1; min-width: 110px; height: 28px; accent-color: var(--cyan); cursor: pointer; }
+
+    .status-bar {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      padding: 0.6rem 0.8rem; border-radius: 8px;
+      background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255,255,255,0.06);
+      color: var(--text); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.4rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero, .lab-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+      .lab-grid.reverse .canvas-wrapper { order: 0; }
+      section { padding: 3.5rem 0; }
+      .hero { padding-top: 5.5rem; }
+      h1 { font-size: 2.05rem; }
+      h2 { font-size: 1.55rem; }
+      .three-box { height: 290px; }
+      .touch-overlay { display: flex; }
+      .three-box.interactive-active .touch-overlay { display: none; }
+      .btn-row button { flex: 1 1 auto; text-align: center; }
+    }
+
+    /* ---------- Header controls (lang / theme) ---------- */
+    .header-controls { display: flex; align-items: center; gap: 0.4rem; flex: none; }
+    .ctrl-btn {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem; background: transparent; color: var(--text-muted);
+      border: 1px solid var(--border); padding: 0.32rem 0.55rem; border-radius: 6px;
+      min-height: auto; cursor: pointer; transition: all 0.2s;
+    }
+    .ctrl-btn:hover { background: var(--cyan); color: var(--bg); }
+    .ctrl-btn.active { background: var(--cyan); color: var(--bg); }
+    .ctrl-div { width: 1px; height: 16px; background: var(--border); margin: 0 2px; }
+
+    /* ---------- Nav items as hover-preview buttons ---------- */
+    nav a { position: relative; }
+    .nav-preview {
+      position: absolute; top: 140%; left: 50%; transform: translateX(-50%) translateY(-6px);
+      width: 108px; height: 64px; border-radius: 10px; overflow: hidden;
+      background: var(--bg-card); border: 1px solid var(--border);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+      opacity: 0; pointer-events: none; transition: opacity 0.18s, transform 0.18s;
+      z-index: 50;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      nav a:hover .nav-preview { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+    .np-dot { position: absolute; width: 10px; height: 10px; border-radius: 50%; top: 50%; margin-top: -5px; box-shadow: 0 0 8px currentColor; }
+    .np-line { position: absolute; top: 50%; height: 1px; background: currentColor; opacity: 0.5; }
+    .np-crystal { position: absolute; top: 50%; left: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: var(--purple); transform: rotate(45deg); box-shadow: 0 0 10px var(--purple); animation: npSpin 2.2s linear infinite; }
+    @keyframes npSpin { 0%{transform:rotate(45deg) scale(1);} 50%{transform:rotate(225deg) scale(1.15);} 100%{transform:rotate(405deg) scale(1);} }
+    .np-pulse { animation: npPulse 1.4s ease-in-out infinite; }
+    @keyframes npPulse { 0%,100%{transform:scale(1);opacity:0.9;} 50%{transform:scale(1.4);opacity:1;} }
+    .np-flip { animation: npFlip 1.6s ease-in-out infinite; }
+    @keyframes npFlip { 0%,40%{background:var(--cyan);} 50%,90%{background:var(--amber);} 100%{background:var(--cyan);} }
+    .np-ring { position: absolute; top: 50%; width: 22px; height: 22px; margin-top: -11px; border: 2px solid currentColor; border-radius: 50%; animation: npRot 2.4s linear infinite; }
+    @keyframes npRot { to { transform: rotate(360deg); } }
+    .np-noise { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(255,255,255,0.5) 1px, transparent 1px); background-size: 6px 6px; animation: npNoise 0.4s steps(2) infinite; opacity: 0.5; }
+    @keyframes npNoise { 0%{background-position:0 0;} 100%{background-position:6px 6px;} }
+    .np-tp { position: absolute; top: 50%; left: 20%; width: 10px; height: 10px; margin-top: -5px; border-radius: 2px; background: var(--amber); animation: npTeleport 1.8s ease-in-out infinite; }
+    @keyframes npTeleport { 0%{left:20%; opacity:1; background:var(--amber);} 45%{opacity:0;} 55%{opacity:0; left:70%;} 60%{opacity:1; background:var(--purple);} 100%{left:70%; opacity:1; background:var(--purple);} }
+
+    /* ---------- Glossary / Sources ---------- */
+    .gloss-grid, .source-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 0.9rem; margin-top: 1.2rem; }
+    .gloss-item { border-left: 3px solid var(--purple); padding-left: 0.85rem; }
+    .gloss-item dt { font-weight: 700; margin-bottom: 0.25rem; }
+    .gloss-item dd { color: var(--text-muted); font-size: 0.88rem; }
+    .source-card { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 0.9rem 1.05rem; }
+    .source-card a { color: var(--cyan); font-weight: 700; text-decoration: none; }
+    .source-card a:hover { text-decoration: underline; }
+    .source-card span.src-desc { display: block; color: var(--text-muted); font-size: 0.86rem; margin-top: 0.3rem; }
+
+    /* ---------- Quiz ---------- */
+    .quiz-card { background: var(--bg-card); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 1.1rem 1.2rem; margin-bottom: 0.9rem; }
+    .quiz-q { font-weight: 700; margin-bottom: 0.7rem; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 0.5rem; }
+    .quiz-opt { text-align: left; background: var(--bg-panel); color: var(--text); border: 1px solid var(--border); min-height: 0; padding: 0.6rem 0.85rem; font-weight: 500; }
+    .quiz-opt:hover { background: rgba(56,189,248,0.18); color: var(--text); }
+    .quiz-opt.correct { background: rgba(16,185,129,0.22); border-color: var(--green); color: var(--green); }
+    .quiz-opt.wrong { background: rgba(244,63,94,0.18); border-color: var(--rose); color: var(--rose); }
+    .quiz-feedback { margin-top: 0.6rem; font-size: 0.88rem; color: var(--text-muted); min-height: 1.2em; }
+    .quiz-score { font-family: ui-monospace, monospace; font-size: 0.85rem; color: var(--cyan); margin-top: 1rem; text-align: center; }
+
+    /* ---------- Mini game ---------- */
+    .game-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; max-width: 420px; margin: 1.2rem auto 0; }
+    .game-card {
+      aspect-ratio: 1/1; border-radius: 10px; background: var(--bg-panel);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; cursor: pointer; user-select: none; transition: transform 0.18s, background 0.18s;
+      min-height: 0;
+    }
+    .game-card:hover { transform: translateY(-2px); }
+    .game-card.flipped { background: rgba(56,189,248,0.18); }
+    .game-card.matched { background: rgba(16,185,129,0.22); border-color: var(--green); cursor: default; }
+    .game-status { text-align: center; margin-top: 0.9rem; font-family: ui-monospace, monospace; font-size: 0.85rem; color: var(--text-muted); }
+    .game-win { text-align: center; margin-top: 0.9rem; font-weight: 700; color: var(--green); font-size: 1.05rem; display: none; }
+    .game-win.show { display: block; }
+
+    /* ---------- Confetti overlay ---------- */
+    #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+
+    footer.site-footer { text-align: center; padding: 2.2rem 1rem 2.8rem; opacity: 0.55; font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.05); }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="#top" class="brand"><span class="brand-dot"></span> KUANTUM 3D</a>
+  <nav>
+    <a href="#sec0">00. <span class="tr">Kristal</span><span class="en">Crystal</span>
+      <span class="nav-preview" style="color:#a855f7;"><span class="np-crystal"></span></span></a>
+    <a href="#sec1">01. <span class="tr">Tek Durum</span><span class="en">One State</span>
+      <span class="nav-preview" style="color:#38bdf8;"><span class="np-dot np-pulse" style="left:30%;background:#38bdf8;"></span><span class="np-dot np-pulse" style="left:62%;background:#a855f7;animation-delay:0.2s;"></span><span class="np-line" style="left:35%;width:30%;"></span></span></a>
+    <a href="#sec2">02. <span class="tr">Ölçüm</span><span class="en">Measure</span>
+      <span class="nav-preview" style="color:#38bdf8;"><span class="np-dot np-flip" style="left:30%;"></span><span class="np-dot np-flip" style="left:62%;animation-delay:0.8s;"></span></span></a>
+    <a href="#sec3">03. <span class="tr">Bell Testi</span><span class="en">Bell Test</span>
+      <span class="nav-preview" style="color:#38bdf8;"><span class="np-ring" style="left:22%;"></span><span class="np-ring" style="left:60%;border-color:#f59e0b;animation-direction:reverse;"></span></span></a>
+    <a href="#sec4">04. <span class="tr">Sinyal Yok</span><span class="en">No Signal</span>
+      <span class="nav-preview"><span class="np-noise"></span></span></a>
+    <a href="#sec5">05. <span class="tr">Işınlanma</span><span class="en">Teleport</span>
+      <span class="nav-preview"><span class="np-tp"></span></span></a>
+  </nav>
+  <div class="header-controls">
+    <button class="ctrl-btn" id="lang-tr-btn">TR</button>
+    <button class="ctrl-btn" id="lang-en-btn">EN</button>
+    <div class="ctrl-div"></div>
+    <button class="ctrl-btn" id="theme-btn"><span class="tr">TEMA</span><span class="en">THEME</span></button>
+  </div>
+</header>
+
+<main class="container" id="top">
+
+  <!-- HERO / BÖLÜM 00 -->
+  <section class="hero" id="sec0">
+    <div>
+      <span class="badge"><span class="tr">BÖLÜM 00 // SPDC OPTİK LABORATUVARI</span><span class="en">SECTION 00 // SPDC OPTICAL LAB</span></span>
+      <h1><span class="tr">Kuantum Dolanıklığı Nasıl Doğar?</span><span class="en">How Is Quantum Entanglement Born?</span></h1>
+      <p class="lead">
+        <span class="tr">Dolanıklık sihirli bir bağ değil, laboratuvarda doğrusal olmayan kristallerle üretilen fiziksel bir "ortak doğum" sürecidir. 3D optik masasında bir lazer fotonunun iki dolanık ikize bölünüşünü inceleyin.</span>
+        <span class="en">Entanglement isn't a magical bond — it's a physical "joint birth" process produced in the lab with nonlinear crystals. Examine, on a 3D optical bench, how a single laser photon splits into two entangled twins.</span>
+      </p>
+      <div class="info-cards">
+        <div class="info-card">
+          <h4><span class="tr">Sahnede Ne Görüyoruz?</span><span class="en">What Do We See in the Scene?</span></h4>
+          <p class="tr">Yüksek enerjili <strong>mor pompa lazeri</strong>, merkezdeki <strong>BBO kristaline</strong> çarpar. Kristal, gelen her bir mor fotonu enerjisini yarıya bölerek iki adet <strong>dolanık fotona</strong> dönüştürür. İki foton uzaklaşırken aralarında titreşen kuantum bağı korunur.</p>
+          <p class="en">A high-energy <strong>violet pump laser</strong> strikes the central <strong>BBO crystal</strong>. The crystal splits each incoming violet photon's energy in half, converting it into two <strong>entangled photons</strong>. As the two photons fly apart, the trembling quantum bond between them is preserved.</p>
+        </div>
+        <div class="info-card">
+          <h4><span class="tr">Fiziksel Anlamı</span><span class="en">Physical Meaning</span></h4>
+          <p class="tr">Bu olaya <em>Spontane Parametrik Aşağı Dönüşüm (SPDC)</em> denir. İki foton aynı anda yaratıldığı için momentum ve polarizasyonları birbirine kilitlenir.</p>
+          <p class="en">This process is called <em>Spontaneous Parametric Down-Conversion (SPDC)</em>. Because the two photons are created at the same instant, their momentum and polarization become locked together.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas-wrapper">
+      <div class="canvas-header">
+        <span>SIM_00: SPDC_CRYSTAL</span>
+        <span id="hint-hero"><span class="tr">3D Görünüm</span><span class="en">3D View</span></span>
+      </div>
+      <div class="three-box" id="canvas-hero">
+        <div class="touch-overlay" onclick="enableTouch3D('canvas-hero', 'hint-hero')">
+          <span class="touch-badge"><span class="tr">3D Döndürmek İçin Dokun</span><span class="en">Tap to Rotate in 3D</span></span>
+        </div>
+      </div>
+      <div class="controls-panel">
+        <div class="btn-row">
+          <button class="primary" onclick="simHero.firePulse()"><span class="tr">Lazer Atışı Gönder</span><span class="en">Fire Laser Pulse</span></button>
+          <button onclick="simHero.toggleAuto()"><span class="tr">Sürekli Akış: Aç/Kapat</span><span class="en">Continuous Flow: On/Off</span></button>
+        </div>
+        <div class="status-bar" id="status-hero"><span class="tr">Durum: BBO Kristali aktif — Mor fotonlar ikiz fotonlara bölünüyor.</span><span class="en">Status: BBO Crystal active — violet photons are splitting into twin photons.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 01 -->
+  <section id="sec1">
+    <div class="lab-grid">
+      <div>
+        <div class="sec-num"><span class="tr">BÖLÜM 01 // AYRILAMAZLIK</span><span class="en">SECTION 01 // NON-SEPARABILITY</span></div>
+        <h2><span class="tr">İki Parçacık, Tek Kuantum Durumu</span><span class="en">Two Particles, One Quantum State</span></h2>
+        <p class="lead">
+          <span class="tr">İki parçacık dolanık hale geldiğinde artık "Parçacık A'nın durumu" ve "Parçacık B'nin durumu" diye iki ayrı şey yoktur; uzayda ne kadar uzaklaşırlarsa uzaklaşsınlar tek bir dalga fonksiyonunu paylaşırlar.</span>
+          <span class="en">Once two particles become entangled, there's no longer a separate "state of Particle A" and "state of Particle B" — no matter how far apart they travel in space, they share a single wave function.</span>
+        </p>
+        <div class="formula-box">|ψ⟩ = ( |↑⟩<sub>A</sub> |↓⟩<sub>B</sub> − |↓⟩<sub>A</sub> |↑⟩<sub>B</sub> ) / √2</div>
+        <div class="info-cards">
+          <div class="info-card">
+            <h4><span class="tr">Sahnede Ne Görüyoruz?</span><span class="en">What Do We See in the Scene?</span></h4>
+            <p class="tr">Başlangıçta iki küre bağımsız puslu bulutlar halinde döner. <strong>"Dolanıklaştır"</strong> butonuna bastığınızda iki küre birleşir ve aralarında ortak bir dalga zarfı oluşur. İçlerindeki oklar aynı anda hem yukarı hem aşağı titreşir.</p>
+            <p class="en">At first the two spheres spin as independent hazy clouds. When you press <strong>"Entangle"</strong>, the two spheres connect and a shared wave envelope forms between them. The arrows inside vibrate simultaneously between up and down.</p>
+          </div>
+          <div class="info-card">
+            <h4><span class="tr">Mesafe Bağımsızlığı</span><span class="en">Distance Independence</span></h4>
+            <p class="tr">Mesafe sürgüsünü artırıp parçacıkları evrenin iki ucuna gönderseniz bile aralarındaki ortak dalga zarfı zayıflamaz.</p>
+            <p class="en">Even if you push the distance slider to send the particles to opposite ends of the universe, the shared wave envelope between them never weakens.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <div class="canvas-header">
+          <span>SIM_01: NON_SEPARABLE</span>
+          <span id="hint-sec1"><span class="tr">3D Görünüm</span><span class="en">3D View</span></span>
+        </div>
+        <div class="three-box" id="canvas-sec1">
+          <div class="touch-overlay" onclick="enableTouch3D('canvas-sec1', 'hint-sec1')">
+            <span class="touch-badge"><span class="tr">3D Döndürmek İçin Dokun</span><span class="en">Tap to Rotate in 3D</span></span>
+          </div>
+        </div>
+        <div class="controls-panel">
+          <div class="btn-row">
+            <button class="primary" onclick="sim1.entangle()"><span class="tr">Parçacıkları Dolanıklaştır</span><span class="en">Entangle Particles</span></button>
+            <button onclick="sim1.separate()"><span class="tr">Bağımsız Hale Getir</span><span class="en">Make Independent</span></button>
+          </div>
+          <div class="slider-row">
+            <span class="tr">Mesafe:</span><span class="en">Distance:</span>
+            <input type="range" min="1.5" max="6.5" step="0.1" value="2.5" oninput="sim1.setDistance(this.value)" />
+            <span id="dist-val">2.5 <span class="tr">Işık Yılı</span><span class="en">Light-years</span></span>
+          </div>
+          <div class="status-bar" id="status-sec1"><span class="tr">Durum: İki bağımsız parçacık (Ayrıştırılabilir durum).</span><span class="en">Status: Two independent particles (separable state).</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 02 -->
+  <section id="sec2">
+    <div class="lab-grid reverse">
+      <div>
+        <div class="sec-num"><span class="tr">BÖLÜM 02 // ÖLÇÜM VE ÇÖKÜŞ</span><span class="en">SECTION 02 // MEASUREMENT &amp; COLLAPSE</span></div>
+        <h2><span class="tr">Eş Zamanlı Dalga Fonksiyonu Çöküşü</span><span class="en">Simultaneous Wave Function Collapse</span></h2>
+        <p class="lead">
+          <span class="tr">Ölçüm yapılana kadar parçacıkların spin yönleri belirsizdir. Ancak soldaki dedektör Parçacık A'yı ölçtüğü milisaniyede, sağdaki Parçacık B de hiçbir sinyal beklemeden tam zıt yöne kilitlenir.</span>
+          <span class="en">Until a measurement is made, the particles' spin directions are undefined. But the instant the left detector measures Particle A, Particle B on the right locks into the exact opposite direction — with no signal travelling between them.</span>
+        </p>
+        <div class="info-cards">
+          <div class="info-card">
+            <h4><span class="tr">Sahnede Ne Görüyoruz?</span><span class="en">What Do We See in the Scene?</span></h4>
+            <p class="tr">Sol ve sağda iki adet 3D <strong>Stern-Gerlach manyetik dedektörü</strong> bulunur. Ortadaki bulanık küreler ölçüm lazeri ateşlendiği anda katı kürelere dönüşür ve zıt yönlere (↑ ve ↓) kilitlenir.</p>
+            <p class="en">On the left and right stand two 3D <strong>Stern-Gerlach magnetic detectors</strong>. The blurry spheres in the middle snap into solid spheres the instant the measurement laser fires, locking into opposite directions (↑ and ↓).</p>
+          </div>
+          <div class="info-card">
+            <h4><span class="tr">Rastgele ama Kusursuz Ayna</span><span class="en">Random, Yet a Perfect Mirror</span></h4>
+            <p class="tr">Tek bir tarafa baktığınızda sonuç %50 Yukarı, %50 Aşağı tamamen rastgeledir; fakat iki tarafı karşılaştırdığınızda %100 zıt korelasyon görürsünüz.</p>
+            <p class="en">Looking at just one side, the result is completely random — 50% up, 50% down. But compare the two sides and you'll see 100% opposite correlation.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <div class="canvas-header">
+          <span>SIM_02: WAVE_COLLAPSE</span>
+          <span id="hint-sec2"><span class="tr">3D Görünüm</span><span class="en">3D View</span></span>
+        </div>
+        <div class="three-box" id="canvas-sec2">
+          <div class="touch-overlay" onclick="enableTouch3D('canvas-sec2', 'hint-sec2')">
+            <span class="touch-badge"><span class="tr">3D Döndürmek İçin Dokun</span><span class="en">Tap to Rotate in 3D</span></span>
+          </div>
+        </div>
+        <div class="controls-panel">
+          <div class="btn-row">
+            <button class="primary" onclick="sim2.measure()"><span class="tr">Parçacık A'yı Ölç (Çökert)</span><span class="en">Measure Particle A (Collapse)</span></button>
+            <button onclick="sim2.reset()"><span class="tr">Yeni Dolanık Çift</span><span class="en">New Entangled Pair</span></button>
+          </div>
+          <div class="status-bar" id="status-sec2">
+            <span id="s2-res"><span class="tr">Durum: Süperpozisyon (Ölçüm bekleniyor)</span><span class="en">Status: Superposition (awaiting measurement)</span></span>
+            <span id="s2-count"><span class="tr">Ölçüm: 0 | Eşleşme: %100</span><span class="en">Measurements: 0 | Match: 100%</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 03 -->
+  <section id="sec3">
+    <div class="lab-grid">
+      <div>
+        <div class="sec-num"><span class="tr">BÖLÜM 03 // BELL TEOREMİ</span><span class="en">SECTION 03 // BELL'S THEOREM</span></div>
+        <h2><span class="tr">Gizli Değişkenler vs. Kuantum Gerçekliği</span><span class="en">Hidden Variables vs. Quantum Reality</span></h2>
+        <p class="lead">
+          <span class="tr">Einstein, parçacıkların yola çıkarken yanlarına "gizli bir talimat listesi" aldığını düşünüyordu. John Bell ise dedektör açılarını değiştirdiğimizde kuantum mekaniğinin klasik sınırları aşacağını kanıtladı.</span>
+          <span class="en">Einstein thought particles carried a "hidden instruction list" with them when they set off. John Bell proved that, when we change the detector angles, quantum mechanics exceeds the classical limits.</span>
+        </p>
+        <div class="formula-box"><span class="tr">Klasik Sınır</span><span class="en">Classical Limit</span>: S ≤ 2.00 &nbsp;|&nbsp; <span class="tr">Kuantum Gerçekliği</span><span class="en">Quantum Reality</span>: S = 2√2 ≈ 2.828</div>
+        <div class="info-cards">
+          <div class="info-card">
+            <h4><span class="tr">Sahnede Ne Görüyoruz?</span><span class="en">What Do We See in the Scene?</span></h4>
+            <p class="tr">Ortadaki kaynaktan Alice ve Bob'un 3D <strong>polarizasyon filtre halkalarına</strong> fotonlar ateşlenir. Filtre açılarını (0°, 22.5°, 45°, 90°) değiştirdikçe optik ızgaralar döner ve eşleşme oranı hesaplanır.</p>
+            <p class="en">Photons are fired from the central source toward Alice's and Bob's 3D <strong>polarization filter rings</strong>. As you change the filter angles (0°, 22.5°, 45°, 90°), the optical gratings rotate and the match rate is recalculated.</p>
+          </div>
+          <div class="info-card">
+            <h4><span class="tr">Bell İhlalini Test Edin</span><span class="en">Test the Bell Violation</span></h4>
+            <p class="tr">Alice'i 0°, Bob'u 22.5° yapıp 20 foton ateşlediğinizde klasik tahminlerin açıklayamayacağı yüksek korelasyonu gözlemleyin.</p>
+            <p class="en">Set Alice to 0° and Bob to 22.5°, fire 20 photon pairs, and observe a correlation so high that classical predictions cannot explain it.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <div class="canvas-header">
+          <span>SIM_03: BELL_TEST</span>
+          <span id="hint-sec3"><span class="tr">3D Görünüm</span><span class="en">3D View</span></span>
+        </div>
+        <div class="three-box" id="canvas-sec3">
+          <div class="touch-overlay" onclick="enableTouch3D('canvas-sec3', 'hint-sec3')">
+            <span class="touch-badge"><span class="tr">3D Döndürmek İçin Dokun</span><span class="en">Tap to Rotate in 3D</span></span>
+          </div>
+        </div>
+        <div class="controls-panel">
+          <div class="slider-row">
+            <span>Alice: <strong id="alice-deg">0°</strong></span>
+            <input type="range" min="0" max="90" step="22.5" value="0" oninput="sim3.setAngles(this.value, null)" />
+            <span>Bob: <strong id="bob-deg">22.5°</strong></span>
+            <input type="range" min="0" max="90" step="22.5" value="22.5" oninput="sim3.setAngles(null, this.value)" />
+          </div>
+          <div class="btn-row">
+            <button class="primary" onclick="sim3.fireBatch(20)"><span class="tr">20 Foton Çifti Ateşle</span><span class="en">Fire 20 Photon Pairs</span></button>
+            <button onclick="sim3.resetStats()"><span class="tr">Sıfırla</span><span class="en">Reset</span></button>
+          </div>
+          <div class="status-bar" id="status-sec3"><span class="tr">Deney: 0 çift | Teorik: %85.4 | Gözlenen: —</span><span class="en">Trials: 0 pairs | Theoretical: 85.4% | Observed: —</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 04 -->
+  <section id="sec4">
+    <div class="lab-grid reverse">
+      <div>
+        <div class="sec-num"><span class="tr">BÖLÜM 04 // NEDENSELLİK VE IŞIK HIZI</span><span class="en">SECTION 04 // CAUSALITY &amp; THE SPEED OF LIGHT</span></div>
+        <h2><span class="tr">Neden Işıktan Hızlı Mesaj Gönderemeyiz?</span><span class="en">Why Can't We Send Faster-Than-Light Messages?</span></h2>
+        <p class="lead">
+          <span class="tr">Çöküş eş zamanlı olsa da Alice kendi ölçüm sonucunu seçemez. Alice'in kendi parçacığını zorlaması ise dolanıklığı anında kırar; Bob'un ekranında yalnızca rastgele gürültü görünür.</span>
+          <span class="en">Even though the collapse is simultaneous, Alice cannot choose her own measurement outcome. If Alice tries to force her own particle, the entanglement instantly breaks — Bob's screen shows nothing but random noise.</span>
+        </p>
+        <div class="info-cards">
+          <div class="info-card">
+            <h4><span class="tr">Sahnede Ne Görüyoruz?</span><span class="en">What Do We See in the Scene?</span></h4>
+            <p class="tr">Sol tarafta Alice, sağ tarafta Bob vardır. Alice <strong>"EVET (1)"</strong> veya <strong>"HAYIR (0)"</strong> mesajı göndermeye çalıştığında aradaki dolanıklık bağı kopar. Bob'un alıcısına düşen sinyaller her iki durumda da %50-%50 rastgele dağılır.</p>
+            <p class="en">Alice is on the left, Bob is on the right. When Alice tries to send a <strong>"YES (1)"</strong> or <strong>"NO (0)"</strong> message, the entanglement link between them breaks. The signals arriving at Bob's receiver stay 50/50 random either way.</p>
+          </div>
+          <div class="info-card">
+            <h4><span class="tr">Klasik Kanal Şartı</span><span class="en">The Classical Channel Requirement</span></h4>
+            <p class="tr">Bob anlamlı bir mesajı ancak Alice'in ışık hızında gönderdiği <strong>turuncu klasik radyo paketi</strong> ulaştığında çözebilir.</p>
+            <p class="en">Bob can only decode a meaningful message once the <strong>orange classical radio packet</strong>, sent by Alice at the speed of light, actually arrives.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <div class="canvas-header">
+          <span>SIM_04: NO_SIGNALING</span>
+          <span id="hint-sec4"><span class="tr">3D Görünüm</span><span class="en">3D View</span></span>
+        </div>
+        <div class="three-box" id="canvas-sec4">
+          <div class="touch-overlay" onclick="enableTouch3D('canvas-sec4', 'hint-sec4')">
+            <span class="touch-badge"><span class="tr">3D Döndürmek İçin Dokun</span><span class="en">Tap to Rotate in 3D</span></span>
+          </div>
+        </div>
+        <div class="controls-panel">
+          <div class="btn-row">
+            <button class="amber" onclick="sim4.tryEncode(1)"><span class="tr">Alice "1" Zorlasın</span><span class="en">Alice Forces "1"</span></button>
+            <button class="purple" onclick="sim4.tryEncode(0)"><span class="tr">Alice "0" Zorlasın</span><span class="en">Alice Forces "0"</span></button>
+            <button class="primary" onclick="sim4.sendClassical()"><span class="tr">Klasik Anahtar Gönder</span><span class="en">Send Classical Key</span></button>
+          </div>
+          <div class="status-bar" id="status-sec4"><span class="tr">Bob Ekranı: %50 Yukarı / %50 Aşağı — Saf Rastgele Gürültü</span><span class="en">Bob's Screen: 50% Up / 50% Down — Pure Random Noise</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BÖLÜM 05 -->
+  <section id="sec5">
+    <div class="lab-grid">
+      <div>
+        <div class="sec-num"><span class="tr">BÖLÜM 05 // KUANTUM IŞINLANMA</span><span class="en">SECTION 05 // QUANTUM TELEPORTATION</span></div>
+        <h2><span class="tr">Kuantum Durum Işınlanma Protokolü</span><span class="en">The Quantum State Teleportation Protocol</span></h2>
+        <p class="lead">
+          <span class="tr">Maddeyi değil, bir parçacığın hassas kuantum bilgisini (durumunu) uzak bir parçacığa kopyalayabiliriz. Kopyalama yasağı gereği orijinal parçacığın durumu işlem sırasında yok olur.</span>
+          <span class="en">We don't teleport matter — we transfer a particle's delicate quantum information (its state) onto a distant particle. Because of the no-cloning rule, the original particle's state is destroyed the instant the process happens.</span>
+        </p>
+        <div class="info-cards">
+          <div class="info-card">
+            <h4><span class="tr">6 Adımlı 3D Süreç</span><span class="en">The 6-Step 3D Process</span></h4>
+            <p class="tr"><strong>Altın Küre (X):</strong> Işınlanacak gizli açıya sahip hedef parçacık.<br/>
+               <strong>Mavi-Mor Çift (A &amp; B):</strong> Alice ve Bob arasında paylaşılan dolanık köprü.<br/>
+               Adımları sırayla ilerleterek X'in altın durumunun B'ye nasıl aktarıldığını, bu sırada X'in orijinal durumunun geri döndürülemez şekilde yok olduğunu izleyin.</p>
+            <p class="en"><strong>Golden Sphere (X):</strong> the target particle carrying the secret angle to be teleported.<br/>
+               <strong>Blue-Purple Pair (A &amp; B):</strong> the entangled bridge shared between Alice and Bob.<br/>
+               Step through the process to watch how X's golden state is transferred to B — and how X's original state is irreversibly destroyed along the way.</p>
+          </div>
+          <div class="info-card">
+            <h4><span class="tr">⚠ Kopyalama Yasağı (No-Cloning)</span><span class="en">⚠ The No-Cloning Theorem</span></h4>
+            <p class="tr">Kuantum mekaniği, bilinmeyen bir kuantum durumunun birebir kopyasının çıkarılmasını yasaklar. Bu yüzden ışınlanma bir "kopyalama" değil, bir "taşıma"dır: Adım 3'te Alice'in ölçümü X'in durumunu okurken aynı anda onu geri döndürülemez biçimde bozar — X artık eski haline sahip değildir.</p>
+            <p class="en">Quantum mechanics forbids producing an exact copy of an unknown quantum state. That's why teleportation is a "transfer," not a "copy": in Step 3, Alice's measurement reads X's state while simultaneously, irreversibly scrambling it — X no longer holds its original state afterward.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <div class="canvas-header">
+          <span>SIM_05: TELEPORTATION</span>
+          <span id="hint-sec5"><span class="tr">3D Görünüm</span><span class="en">3D View</span></span>
+        </div>
+        <div class="three-box" id="canvas-sec5">
+          <div class="touch-overlay" onclick="enableTouch3D('canvas-sec5', 'hint-sec5')">
+            <span class="touch-badge"><span class="tr">3D Döndürmek İçin Dokun</span><span class="en">Tap to Rotate in 3D</span></span>
+          </div>
+        </div>
+        <div class="controls-panel">
+          <div class="btn-row">
+            <button class="primary" id="tp-next-btn" onclick="sim5.nextStep()"><span class="tr">Sonraki Adım (1 / 6)</span><span class="en">Next Step (1 / 6)</span></button>
+            <button onclick="sim5.reset()"><span class="tr">Başa Sar</span><span class="en">Restart</span></button>
+          </div>
+          <div class="status-bar" id="status-sec5"><span class="tr">Adım 0/6: Hazır — Altın parçacık X (35° eğik) ve dolanık A-B çifti bekliyor.</span><span class="en">Step 0/6: Ready — golden particle X (tilted 35°) and the entangled A-B pair are waiting.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GLOSSARY -->
+  <section id="glossary">
+    <div class="sec-num"><span class="tr">EKLER // SÖZLÜK</span><span class="en">APPENDIX // GLOSSARY</span></div>
+    <h2><span class="tr">Sözlük</span><span class="en">Glossary</span></h2>
+    <dl class="gloss-grid">
+      <div class="gloss-item"><dt><span class="tr">Kuantum Durumu</span><span class="en">Quantum State</span></dt>
+        <dd class="tr">Bir sistemin tüm ölçülebilir özelliklerini olasılıksal olarak tanımlayan matematiksel betim.</dd>
+        <dd class="en">The mathematical description encoding all measurable properties of a system, in probabilistic form.</dd></div>
+      <div class="gloss-item"><dt><span class="tr">Süperpozisyon</span><span class="en">Superposition</span></dt>
+        <dd class="tr">Bir sistemin, ölçülene kadar birden fazla olası durumun birleşimi halinde bulunması.</dd>
+        <dd class="en">A system existing as a combination of multiple possible states until it is measured.</dd></div>
+      <div class="gloss-item"><dt>Spin</dt>
+        <dd class="tr">Parçacıkların sahip olduğu, klasik dönme ile tam örtüşmeyen içsel açısal momentum türü.</dd>
+        <dd class="en">An intrinsic form of angular momentum particles carry, not identical to classical spinning.</dd></div>
+      <div class="gloss-item"><dt><span class="tr">Korelasyon</span><span class="en">Correlation</span></dt>
+        <dd class="tr">İki ölçüm sonucu arasındaki istatistiksel ilişki.</dd>
+        <dd class="en">The statistical relationship between two measurement outcomes.</dd></div>
+      <div class="gloss-item"><dt><span class="tr">Bell Eşitsizliği</span><span class="en">Bell Inequality</span></dt>
+        <dd class="tr">Yerel gizli değişken teorilerinin öngörebileceği korelasyonlara konan matematiksel bir üst sınır.</dd>
+        <dd class="en">A mathematical upper bound on the correlations any local hidden-variable theory can predict.</dd></div>
+      <div class="gloss-item"><dt><span class="tr">Sinyal Göndermeme İlkesi</span><span class="en">No-Signalling Principle</span></dt>
+        <dd class="tr">Dolanıklığın, kontrol edilebilir bilgiyi ışıktan hızlı iletmek için kullanılamayacağını belirtir.</dd>
+        <dd class="en">States that entanglement cannot be used to send controllable information faster than light.</dd></div>
+      <div class="gloss-item"><dt><span class="tr">Kopyalama Yasağı</span><span class="en">No-Cloning Theorem</span></dt>
+        <dd class="tr">Bilinmeyen bir kuantum durumunun birebir kopyasının çıkarılamayacağını belirten temel kuantum kuralı.</dd>
+        <dd class="en">The fundamental quantum rule stating that an unknown quantum state cannot be exactly copied.</dd></div>
+      <div class="gloss-item"><dt><span class="tr">Kuantum Işınlanma</span><span class="en">Quantum Teleportation</span></dt>
+        <dd class="tr">Dolanıklık ve klasik iletişim kullanarak bilinmeyen bir kuantum durumunu aktarma protokolü.</dd>
+        <dd class="en">A protocol that transfers an unknown quantum state using entanglement plus classical communication.</dd></div>
+    </dl>
+  </section>
+
+  <!-- SOURCES -->
+  <section id="sources">
+    <div class="sec-num"><span class="tr">EKLER // KAYNAKLAR</span><span class="en">APPENDIX // SOURCES</span></div>
+    <h2><span class="tr">Makale ve Kaynaklar</span><span class="en">Articles &amp; Sources</span></h2>
+    <div class="source-grid tr">
+      <div class="source-card"><a href="https://tr.wikipedia.org/wiki/Kuantum_dolan%C4%B1kl%C4%B1%C4%9F%C4%B1" target="_blank" rel="noopener">Vikipedi — Kuantum Dolanıklığı</a><span class="src-desc">Genel tanım, tarihçe ve matematiksel temeller.</span></div>
+      <div class="source-card"><a href="https://astrafizik.com/tr/bilim/fizik/kuantum-fizigi/kuantum-dolaniklik-ya-da-uzaktaki-korkutucu-etki-nedir/" target="_blank" rel="noopener">Astrafizik — Kuantum Dolanıklık ya da Uzaktaki Korkutucu Etki</a><span class="src-desc">2022 Nobel Fizik Ödülü'nü kazanan çalışmalara değiniyor.</span></div>
+      <div class="source-card"><a href="https://www.matematiksel.org/kuantum-dolaniklik-nedir/" target="_blank" rel="noopener">Matematiksel.org — Einstein'ın Ürkütücü Eylemi</a><span class="src-desc">Atom altı parçacıklarda dolanıklığın işleyişine dair sade bir anlatım.</span></div>
+      <div class="source-card"><a href="https://khosann.com/kuantum-fiziginde-dolaniklik-nedir-ve-nasil-calisir/" target="_blank" rel="noopener">Kozan Demircan — Kuantum Fiziğinde Dolanıklık Nedir ve Nasıl Çalışır</a><span class="src-desc">Kuantum alan kuramı perspektifinden derinlemesine bir inceleme.</span></div>
+    </div>
+    <div class="source-grid en">
+      <div class="source-card"><a href="https://scienceexchange.caltech.edu/topics/quantum-science-explained/entanglement" target="_blank" rel="noopener">Caltech Science Exchange — What Is Quantum Entanglement?</a><span class="src-desc">A clear, accessible foundational explanation from Caltech physicists.</span></div>
+      <div class="source-card"><a href="https://en.wikipedia.org/wiki/Quantum_entanglement" target="_blank" rel="noopener">Wikipedia — Quantum Entanglement</a><span class="src-desc">Comprehensive reference covering history, formalism, and experimental tests.</span></div>
+      <div class="source-card"><a href="https://en.wikipedia.org/wiki/Quantum_teleportation" target="_blank" rel="noopener">Wikipedia — Quantum Teleportation</a><span class="src-desc">Overview of the teleportation protocol and the no-cloning theorem.</span></div>
+      <div class="source-card"><a href="https://www.sciencealert.com/watch-this-is-how-quantum-entanglement-really-works" target="_blank" rel="noopener">ScienceAlert — How Quantum Entanglement Really Works</a><span class="src-desc">A plain-language walkthrough of spin correlation and Bell's problem with locality.</span></div>
+    </div>
+    <div class="source-grid" style="margin-top:0.9rem;">
+      <div class="source-card"><a href="https://www.youtube.com/watch?v=_1sRBBrbWHM" target="_blank" rel="noopener"><span class="tr">YouTube — Kuantum Dolanıklığı Nedir? (Basitleştirilmiş Animasyon)</span><span class="en">YouTube — But What Is Quantum Entanglement? (Oversimplified Animation)</span></a><span class="src-desc">2022 Nobel Prize in Physics</span></div>
+      <div class="source-card"><a href="https://www.youtube.com/watch?v=ZuvK-od647c" target="_blank" rel="noopener"><span class="tr">YouTube — Kuantum Dolanıklığı ve Uzaktaki Ürpertici Etki</span><span class="en">YouTube — Quantum Entanglement &amp; Spooky Action at a Distance</span></a><span class="src-desc">Veritasium</span></div>
+      <div class="source-card"><a href="https://www.youtube.com/watch?v=1zD1U1sIPQ4" target="_blank" rel="noopener"><span class="tr">YouTube — Kuantum Dolanıklığı Animasyonu</span><span class="en">YouTube — Quantum Entanglement Animated</span></a><span class="src-desc">PHD Comics × Caltech IQIM</span></div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz">
+    <div class="sec-num"><span class="tr">EKLER // SINAV</span><span class="en">APPENDIX // QUIZ</span></div>
+    <h2><span class="tr">Ne Öğrendik? — Küçük Bir Sınav</span><span class="en">What Did We Learn? — A Quick Quiz</span></h2>
+    <p class="lead"><span class="tr">Her doğru cevapta konfeti ve küçük bir kutlama sesi seni karşılayacak!</span><span class="en">Every correct answer earns you a burst of confetti and a little celebration sound!</span></p>
+    <div id="quiz-container"></div>
+    <div class="quiz-score" id="quiz-score"></div>
+  </section>
+
+  <!-- MINI GAME -->
+  <section id="game">
+    <div class="sec-num"><span class="tr">EKLER // MİNİ OYUN</span><span class="en">APPENDIX // MINI GAME</span></div>
+    <h2><span class="tr">Dolanık Çiftleri Eşleştir</span><span class="en">Match the Entangled Pairs</span></h2>
+    <p class="lead"><span class="tr">Her kart gizli bir parçacık. Dolanık ikizini bulup eşleştir — tüm çiftleri tamamlayınca kazanırsın!</span><span class="en">Every card hides a particle. Find its entangled twin and match it — complete all the pairs to win!</span></p>
+    <div class="game-grid" id="game-grid"></div>
+    <div class="game-status" id="game-status"></div>
+    <div class="game-win" id="game-win"><span class="tr">🎉 Tebrikler! Artık sen de bir bilim gönüllüsü oldun!</span><span class="en">🎉 Congratulations! You are now a science volunteer!</span></div>
+  </section>
+
+</main>
+
+<canvas id="confetti-canvas"></canvas>
+
+<footer class="site-footer">Created by 21Gram Digital &amp; Web Agency</footer>
+
+<script>
+/* ---------- Dil (TR/EN) ve Tema (Açık/Koyu) Yönetimi ---------- */
+(function(){
+  var body = document.body, html = document.documentElement;
+  function setLang(l){
+    body.classList.remove('lang-tr','lang-en');
+    body.classList.add('lang-'+l);
+    html.setAttribute('lang', l);
+    document.getElementById('lang-tr-btn').classList.toggle('active', l==='tr');
+    document.getElementById('lang-en-btn').classList.toggle('active', l==='en');
+    try{ localStorage.setItem('qe3d-lang', l); }catch(e){}
+  }
+  document.getElementById('lang-tr-btn').addEventListener('click', function(){ setLang('tr'); });
+  document.getElementById('lang-en-btn').addEventListener('click', function(){ setLang('en'); });
+  var savedLang = 'tr'; try{ savedLang = localStorage.getItem('qe3d-lang') || 'tr'; }catch(e){}
+  setLang(savedLang);
+
+  function setTheme(t){
+    html.setAttribute('data-theme', t);
+    try{ localStorage.setItem('qe3d-theme', t); }catch(e){}
+  }
+  var savedTheme = null; try{ savedTheme = localStorage.getItem('qe3d-theme'); }catch(e){}
+  setTheme(savedTheme === 'light' ? 'light' : 'dark'); /* koyu tema öncelikli varsayılan */
+  document.getElementById('theme-btn').addEventListener('click', function(){
+    setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+})();
+
+/* Mobil Dokunmatik 3D Etkileşim Kilidi Yönetimi */
+function enableTouch3D(boxId, hintId) {
+  document.querySelectorAll('.three-box').forEach(el => el.classList.remove('interactive-active'));
+  const box = document.getElementById(boxId);
+  box.classList.add('interactive-active');
+  const hint = document.getElementById(hintId);
+  if (hint) hint.textContent = '3D Aktif (Kaydırmak için dışarı dokun)';
+}
+
+// 3D kutunun dışına dokunulduğunda sayfa kaydırma moduna geri dön
+document.addEventListener('touchstart', (e) => {
+  if (!e.target.closest('.three-box')) {
+    document.querySelectorAll('.three-box').forEach(el => el.classList.remove('interactive-active'));
+  }
+}, { passive: true });
+
+const activeScenes = [];
+const isMobile = window.innerWidth <= 960;
+
+function createLabScene(containerId, cameraPos = [0, 3, 8]) {
+  const container = document.getElementById(containerId);
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x05070d, 0.035);
+
+  const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100);
+  // Mobil dar ekranlarda sahnenin kadraja tam sığması için kamerayı biraz geri çek
+  const zOffset = isMobile ? 2.4 : 0;
+  camera.position.set(cameraPos[0], cameraPos[1], cameraPos[2] + zOffset);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: true, powerPreference: 'high-performance' });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.5 : 2));
+  container.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.maxDistance = 20;
+  controls.minDistance = 3;
+
+  const ambient = new THREE.AmbientLight(0x405070, 1.4);
+  scene.add(ambient);
+
+  const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+  dirLight.position.set(5, 10, 7);
+  scene.add(dirLight);
+
+  const grid = new THREE.GridHelper(20, 20, 0x1e293b, 0x0f172a);
+  grid.position.y = -1.8;
+  scene.add(grid);
+
+  const state = { container, scene, camera, renderer, controls, visible: true, update: () => {} };
+  activeScenes.push(state);
+
+  window.addEventListener('resize', () => {
+    if (!container.clientWidth) return;
+    camera.aspect = container.clientWidth / container.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(container.clientWidth, container.clientHeight);
+  });
+
+  return state;
+}
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    const found = activeScenes.find(s => s.container === entry.target);
+    if (found) found.visible = entry.isIntersecting;
+  });
+}, { threshold: 0.08 });
+
+function createParticleSphere(color, radius = 0.45, wireframe = false) {
+  const seg = isMobile ? 20 : 32;
+  const geo = new THREE.SphereGeometry(radius, seg, seg);
+  const mat = new THREE.MeshStandardMaterial({
+    color: color,
+    emissive: color,
+    emissiveIntensity: 0.55,
+    roughness: 0.2,
+    metalness: 0.3,
+    transparent: true,
+    opacity: wireframe ? 0.35 : 0.92,
+    wireframe: wireframe
+  });
+  return new THREE.Mesh(geo, mat);
+}
+
+function createSpinArrow(color = 0xffffff) {
+  const group = new THREE.Group();
+  const shaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.035, 0.035, 1.1, 10),
+    new THREE.MeshBasicMaterial({ color })
+  );
+  const head = new THREE.Mesh(
+    new THREE.ConeGeometry(0.11, 0.25, 14),
+    new THREE.MeshBasicMaterial({ color })
+  );
+  head.position.y = 0.6;
+  group.add(shaft, head);
+  return group;
+}
+
+/* SAHNE 00: HERO — SPDC KRİSTAL DENEYİ */
+const simHero = (() => {
+  const s = createLabScene('canvas-hero', [0, 3.8, 7.5]);
+  observer.observe(s.container);
+
+  const laserBox = new THREE.Mesh(
+    new THREE.BoxGeometry(1.4, 0.7, 0.7),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.2 })
+  );
+  laserBox.position.set(-4.2, 0, 0);
+  s.scene.add(laserBox);
+
+  const crystal = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.75, 0),
+    new THREE.MeshPhysicalMaterial({
+      color: 0x38bdf8, transparent: true, opacity: 0.55,
+      roughness: 0.05, metalness: 0.1
+    })
+  );
+  crystal.position.set(-1.2, 0, 0);
+  s.scene.add(crystal);
+
+  const pumpBeam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.06, 3.0, 12),
+    new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.85 })
+  );
+  pumpBeam.rotation.z = Math.PI / 2;
+  pumpBeam.position.set(-2.7, 0, 0);
+  s.scene.add(pumpBeam);
+
+  const pairs = [];
+  let autoFire = true;
+  let timer = 0;
+
+  function firePulse() {
+    const pA = createParticleSphere(0xf59e0b, 0.2);
+    const pB = createParticleSphere(0x38bdf8, 0.2);
+    pA.position.set(-1.2, 0, 0);
+    pB.position.set(-1.2, 0, 0);
+
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([pA.position, pB.position]);
+    const lineMat = new THREE.LineBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.75 });
+    const link = new THREE.Line(lineGeo, lineMat);
+
+    s.scene.add(pA, pB, link);
+    pairs.push({ pA, pB, link, progress: 0 });
+  }
+
+  s.update = (dt) => {
+    crystal.rotation.y += dt * 0.6;
+    crystal.rotation.x += dt * 0.3;
+
+    if (autoFire) {
+      timer += dt;
+      if (timer > 0.85) { firePulse(); timer = 0; }
+    }
+
+    for (let i = pairs.length - 1; i >= 0; i--) {
+      const item = pairs[i];
+      item.progress += dt * 1.4;
+      const x = -1.2 + item.progress * 3.2;
+      const spread = item.progress * 1.35;
+
+      item.pA.position.set(x, Math.sin(item.progress * 6) * 0.15, spread);
+      item.pB.position.set(x, -Math.sin(item.progress * 6) * 0.15, -spread);
+
+      item.link.geometry.setFromPoints([item.pA.position, item.pB.position]);
+      item.link.material.opacity = Math.max(0, 1 - item.progress / 2.2);
+
+      if (item.progress > 2.2) {
+        s.scene.remove(item.pA, item.pB, item.link);
+        pairs.splice(i, 1);
+      }
+    }
+  };
+
+  return {
+    firePulse,
+    toggleAuto: () => {
+      autoFire = !autoFire;
+      document.getElementById('status-hero').textContent =
+        autoFire ? 'Durum: Sürekli lazer akışı aktif.' : 'Durum: Duraklatıldı — Tekli atış için butonu kullanın.';
+    }
+  };
+})();
+
+/* SAHNE 01: İKİ PARÇACIK, TEK KUANTUM DURUMU */
+const sim1 = (() => {
+  const s = createLabScene('canvas-sec1', [0, 2.5, 8.5]);
+  observer.observe(s.container);
+
+  let isEntangled = false;
+  let targetDist = 2.5;
+  let currentDist = 2.5;
+
+  const pA = createParticleSphere(0x38bdf8, 0.65, true);
+  const coreA = createParticleSphere(0x38bdf8, 0.32, false);
+  const arrowA = createSpinArrow(0xffffff);
+  pA.add(coreA, arrowA);
+
+  const pB = createParticleSphere(0xa855f7, 0.65, true);
+  const coreB = createParticleSphere(0xa855f7, 0.32, false);
+  const arrowB = createSpinArrow(0xffffff);
+  pB.add(coreB, arrowB);
+
+  const waveBridge = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.18, 0.18, 1, 18, 1, true),
+    new THREE.MeshBasicMaterial({ color: 0xc084fc, wireframe: true, transparent: true, opacity: 0 })
+  );
+  waveBridge.rotation.z = Math.PI / 2;
+
+  s.scene.add(pA, pB, waveBridge);
+
+  s.update = (dt, t) => {
+    currentDist += (targetDist - currentDist) * 0.08;
+    pA.position.x = -currentDist;
+    pB.position.x = currentDist;
+
+    pA.rotation.y += dt * 0.8;
+    pB.rotation.y -= dt * 0.8;
+
+    if (!isEntangled) {
+      arrowA.rotation.z = Math.sin(t * 2.3) * 1.4;
+      arrowA.rotation.x = Math.cos(t * 1.7) * 1.1;
+      arrowB.rotation.z = Math.cos(t * 3.1) * 1.5;
+      arrowB.rotation.x = Math.sin(t * 2.1) * 1.2;
+      waveBridge.material.opacity += (0 - waveBridge.material.opacity) * 0.1;
+    } else {
+      const osc = Math.sin(t * 5) * Math.PI * 0.5;
+      arrowA.rotation.set(0, 0, osc);
+      arrowB.rotation.set(0, 0, osc + Math.PI);
+      waveBridge.scale.set(1 + Math.sin(t * 6) * 0.2, currentDist * 2, 1 + Math.sin(t * 6) * 0.2);
+      waveBridge.material.opacity += (0.45 - waveBridge.material.opacity) * 0.1;
+    }
+  };
+
+  return {
+    entangle: () => {
+      isEntangled = true;
+      coreA.material.color.setHex(0xc084fc);
+      coreB.material.color.setHex(0xc084fc);
+      document.getElementById('status-sec1').textContent = 'Durum: DOLANIK — Tek dalga fonksiyonu aktif (Spinler zıt kilitli).';
+    },
+    separate: () => {
+      isEntangled = false;
+      coreA.material.color.setHex(0x38bdf8);
+      coreB.material.color.setHex(0xa855f7);
+      document.getElementById('status-sec1').textContent = 'Durum: BAĞIMSIZ — Parçacıklar birbirinden habersiz dönüyor.';
+    },
+    setDistance: (val) => {
+      targetDist = parseFloat(val);
+      document.getElementById('dist-val').textContent = `${val} Işık Yılı`;
+    }
+  };
+})();
+
+/* SAHNE 02: ÖLÇÜM VE DALGA FONKSİYONU ÇÖKÜŞÜ */
+const sim2 = (() => {
+  const s = createLabScene('canvas-sec2', [0, 3, 8.5]);
+  observer.observe(s.container);
+
+  function createDetector(xPos, color) {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(1.1, 0.12, 14, 36),
+      new THREE.MeshStandardMaterial({ color, metalness: 0.7, roughness: 0.2 })
+    );
+    ring.rotation.y = Math.PI / 2;
+    ring.position.x = xPos;
+    s.scene.add(ring);
+    return ring;
+  }
+  createDetector(-3.2, 0x38bdf8);
+  createDetector(3.2, 0xf59e0b);
+
+  const cloudA = createParticleSphere(0x38bdf8, 0.7, true);
+  const coreA = createParticleSphere(0x38bdf8, 0.35, false);
+  const arrowA = createSpinArrow(0xffffff);
+  cloudA.position.x = -2.2;
+  cloudA.add(coreA, arrowA);
+
+  const cloudB = createParticleSphere(0xf59e0b, 0.7, true);
+  const coreB = createParticleSphere(0xf59e0b, 0.35, false);
+  const arrowB = createSpinArrow(0xffffff);
+  cloudB.position.x = 2.2;
+  cloudB.add(coreB, arrowB);
+
+  const beam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.08, 0.08, 1.5, 12),
+    new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0 })
+  );
+  beam.rotation.z = Math.PI / 2;
+  beam.position.x = -2.8;
+
+  s.scene.add(cloudA, cloudB, beam);
+
+  let collapsed = false;
+  let spinDirA = 1;
+  let totalMeasurements = 0;
+
+  s.update = (dt, t) => {
+    if (!collapsed) {
+      cloudA.scale.setScalar(1 + Math.sin(t * 6) * 0.12);
+      cloudB.scale.setScalar(1 + Math.cos(t * 6) * 0.12);
+      arrowA.rotation.z = t * 9;
+      arrowB.rotation.z = -t * 9;
+      beam.material.opacity *= 0.9;
+    } else {
+      cloudA.scale.lerp(new THREE.Vector3(0.75, 0.75, 0.75), 0.15);
+      cloudB.scale.lerp(new THREE.Vector3(0.75, 0.75, 0.75), 0.15);
+      const targetRotA = spinDirA === 1 ? 0 : Math.PI;
+      const targetRotB = spinDirA === 1 ? Math.PI : 0;
+      arrowA.rotation.z += (targetRotA - arrowA.rotation.z) * 0.2;
+      arrowB.rotation.z += (targetRotB - arrowB.rotation.z) * 0.2;
+    }
+  };
+
+  return {
+    measure: () => {
+      collapsed = true;
+      spinDirA = Math.random() > 0.5 ? 1 : -1;
+      totalMeasurements++;
+      beam.material.opacity = 0.95;
+      cloudA.material.wireframe = false;
+      cloudB.material.wireframe = false;
+
+      const txtA = spinDirA === 1 ? 'YUKARI (↑)' : 'AŞAĞI (↓)';
+      const txtB = spinDirA === 1 ? 'AŞAĞI (↓)' : 'YUKARI (↑)';
+      document.getElementById('s2-res').textContent = `Çöküş! A: ${txtA} ⟷ B: ${txtB}`;
+      document.getElementById('s2-count').textContent = `Ölçüm: ${totalMeasurements} | Eşleşme: %100`;
+    },
+    reset: () => {
+      collapsed = false;
+      cloudA.material.wireframe = true;
+      cloudB.material.wireframe = true;
+      document.getElementById('s2-res').textContent = 'Durum: Süperpozisyon (Belirsiz)';
+    }
+  };
+})();
+
+/* SAHNE 03: BELL TESTİ VE POLARİZASYON FİLTRELERİ */
+const sim3 = (() => {
+  const s = createLabScene('canvas-sec3', [0, 3.2, 8.5]);
+  observer.observe(s.container);
+
+  const source = createParticleSphere(0xc084fc, 0.4, false);
+  s.scene.add(source);
+
+  function createFilter(xPos, color) {
+    const group = new THREE.Group();
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(1.0, 0.09, 14, 36),
+      new THREE.MeshStandardMaterial({ color })
+    );
+    const bar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.08, 1.9, 0.05),
+      new THREE.MeshBasicMaterial({ color: 0xffffff })
+    );
+    group.add(ring, bar);
+    group.rotation.y = Math.PI / 2;
+    group.position.x = xPos;
+    s.scene.add(group);
+    return group;
+  }
+
+  const filterA = createFilter(-2.6, 0x38bdf8);
+  const filterB = createFilter(2.6, 0xf59e0b);
+
+  let angleA = 0;
+  let angleB = 22.5;
+  let shots = 0;
+  let matches = 0;
+  const activePhotons = [];
+
+  s.update = (dt) => {
+    filterA.rotation.x += ((angleA * Math.PI / 180) - filterA.rotation.x) * 0.15;
+    filterB.rotation.x += ((angleB * Math.PI / 180) - filterB.rotation.x) * 0.15;
+
+    for (let i = activePhotons.length - 1; i >= 0; i--) {
+      const p = activePhotons[i];
+      p.x += dt * 5.5;
+      p.mA.position.x = -p.x;
+      p.mB.position.x = p.x;
+      if (p.x > 4.2) {
+        s.scene.remove(p.mA, p.mB);
+        activePhotons.splice(i, 1);
+      }
+    }
+  };
+
+  function updateUI() {
+    const diffRad = ((angleB - angleA) * Math.PI) / 180;
+    const theoProb = Math.pow(Math.cos(diffRad), 2) * 100;
+    const obsProb = shots > 0 ? ((matches / shots) * 100).toFixed(1) + '%' : '—';
+    document.getElementById('status-sec3').textContent =
+      `Deney: ${shots} çift | Teorik: %${theoProb.toFixed(1)} | Gözlenen: ${obsProb}`;
+  }
+
+  return {
+    setAngles: (a, b) => {
+      if (a !== null) { angleA = parseFloat(a); document.getElementById('alice-deg').textContent = `${angleA}°`; }
+      if (b !== null) { angleB = parseFloat(b); document.getElementById('bob-deg').textContent = `${angleB}°`; }
+      updateUI();
+    },
+    fireBatch: (count) => {
+      const diffRad = ((angleB - angleA) * Math.PI) / 180;
+      const prob = Math.pow(Math.cos(diffRad), 2);
+
+      for (let i = 0; i < count; i++) {
+        shots++;
+        const isMatch = Math.random() < prob;
+        if (isMatch) matches++;
+
+        if (i < 5) {
+          const col = isMatch ? 0x10b981 : 0xf43f5e;
+          const mA = createParticleSphere(col, 0.16);
+          const mB = createParticleSphere(col, 0.16);
+          s.scene.add(mA, mB);
+          activePhotons.push({ mA, mB, x: i * 0.35 });
+        }
+      }
+      updateUI();
+    },
+    resetStats: () => { shots = 0; matches = 0; updateUI(); }
+  };
+})();
+
+/* SAHNE 04: SİNYAL GÖNDERMEME İLKESİ */
+const sim4 = (() => {
+  const s = createLabScene('canvas-sec4', [0, 3.2, 8.5]);
+  observer.observe(s.container);
+
+  const aliceNode = createParticleSphere(0x38bdf8, 0.6);
+  aliceNode.position.x = -3.2;
+  const bobNode = createParticleSphere(0xf59e0b, 0.6);
+  bobNode.position.x = 3.2;
+
+  const lightBarrier = new THREE.Mesh(
+    new THREE.RingGeometry(0.1, 0.2, 36),
+    new THREE.MeshBasicMaterial({ color: 0xf59e0b, side: THREE.DoubleSide, transparent: true, opacity: 0 })
+  );
+  lightBarrier.position.x = -3.2;
+
+  const radioPacket = createParticleSphere(0xf59e0b, 0.22);
+  radioPacket.visible = false;
+
+  s.scene.add(aliceNode, bobNode, lightBarrier, radioPacket);
+
+  let sendingClassical = false;
+  let packetX = -3.2;
+
+  s.update = (dt) => {
+    aliceNode.rotation.y += dt;
+    bobNode.rotation.y -= dt;
+
+    if (sendingClassical) {
+      packetX += dt * 2.8;
+      radioPacket.position.x = packetX;
+      lightBarrier.scale.setScalar((packetX + 3.3) * 3);
+      lightBarrier.material.opacity = Math.max(0, 0.7 - (packetX + 3.2) * 0.1);
+
+      if (packetX >= 3.2) {
+        sendingClassical = false;
+        radioPacket.visible = false;
+        document.getElementById('status-sec4').textContent =
+          'Klasik Anahtar Ulaştı! Bob verileri eşleştirdi ve gizli mesaj çözüldü.';
+      }
+    }
+  };
+
+  return {
+    tryEncode: (bit) => {
+      aliceNode.scale.setScalar(1.35);
+      setTimeout(() => aliceNode.scale.setScalar(1), 250);
+      document.getElementById('status-sec4').textContent =
+        `Alice "${bit}" zorladı → Dolanıklık koptu! Bob'un ekranı hâlâ %50/%50 rastgele gürültü.`;
+    },
+    sendClassical: () => {
+      sendingClassical = true;
+      packetX = -3.2;
+      radioPacket.position.set(-3.2, 0.6, 0);
+      radioPacket.visible = true;
+      document.getElementById('status-sec4').textContent =
+        'Klasik radyo paketi ışık hızında Bob\'a doğru ilerliyor...';
+    }
+  };
+})();
+
+/* SAHNE 05: KUANTUM IŞINLANMA PROTOKOLÜ (6 ADIM) */
+const sim5 = (() => {
+  const s = createLabScene('canvas-sec5', [0, 3.2, 8.8]);
+  observer.observe(s.container);
+
+  const pX = createParticleSphere(0xf59e0b, 0.52);
+  const arrowX = createSpinArrow(0xffffff);
+  arrowX.rotation.z = 0.6;
+  pX.add(arrowX);
+  pX.position.set(-3.6, 0.8, 0);
+
+  const pA = createParticleSphere(0x38bdf8, 0.52);
+  pA.position.set(-2.2, -0.6, 0);
+
+  const pB = createParticleSphere(0xa855f7, 0.52);
+  const arrowB = createSpinArrow(0xffffff);
+  arrowB.visible = false;
+  pB.add(arrowB);
+  pB.position.set(-0.8, -0.6, 0);
+
+  const cSignal = createParticleSphere(0x10b981, 0.22);
+  cSignal.visible = false;
+
+  const noCloneRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.05, 0.14, 40),
+    new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0, side: THREE.DoubleSide })
+  );
+  noCloneRing.position.copy(pX.position);
+
+  s.scene.add(pX, pA, pB, cSignal, noCloneRing);
+
+  let step = 0;
+  let targetBX = -0.8;
+  let destroyed = false;   // X parçacığının orijinal durumu bu adımdan sonra yok edilir
+  let ringT = 1.2;
+
+  const isTr = () => document.body.classList.contains('lang-tr');
+  const stepTextsTr = [
+    'Adım 0/6: Hazır — Altın parçacık X (35° eğik) ve dolanık A-B çifti bekliyor.',
+    'Adım 1/6: Parçacık X özel bir kuantum açısıyla hazırlandı, A ve B dolanıklaştırıldı.',
+    'Adım 2/6: Parçacık B, Bob\'un uzak kuantum istasyonuna gönderildi.',
+    'Adım 3/6: Bell Ölçümü — Alice, X ve A\'yı çarpıştırdı. KOPYALAMA YASAĞI gereği X\'in orijinal durumu geri döndürülemez biçimde yok oldu!',
+    'Adım 4/6: Alice ölçümünden çıkan "10" klasik bitleri ışık hızıyla Bob\'a gönderildi.',
+    'Adım 5/6: Bob gelen bitlere göre Parçacık B\'ye kuantum düzeltme kapısı (X/Z) uyguladı.',
+    'Adım 6/6: Işınlanma Tamamlandı! Parçacık B artık X\'in birebir aynı altın durumuna sahip (X\'in kendisi artık yok).'
+  ];
+  const stepTextsEn = [
+    'Step 0/6: Ready — golden particle X (tilted 35°) and the entangled A-B pair are waiting.',
+    'Step 1/6: Particle X was prepared with a secret quantum angle; A and B were entangled.',
+    'Step 2/6: Particle B was sent to Bob\'s remote quantum station.',
+    'Step 3/6: Bell Measurement — Alice collided X and A. Due to the NO-CLONING THEOREM, X\'s original state is irreversibly destroyed!',
+    'Step 4/6: The classical bits "10" from Alice\'s measurement were sent to Bob at light speed.',
+    'Step 5/6: Based on the incoming bits, Bob applied a quantum correction gate (X/Z) to Particle B.',
+    'Step 6/6: Teleportation complete! Particle B now holds the exact golden state X once had (X itself no longer exists).'
+  ];
+
+  s.update = (dt, t) => {
+    pB.position.x += (targetBX - pB.position.x) * 0.08;
+    if (step === 4) {
+      cSignal.visible = true;
+      cSignal.position.x = -2.2 + ((Math.sin(t * 3) + 1) * 0.5) * 5.6;
+    } else {
+      cSignal.visible = false;
+    }
+    // Kopyalama yasağı animasyonu: X, Bell ölçümüyle birlikte geri döndürülemez şekilde çöker/dağılır
+    if (destroyed) {
+      pX.scale.lerp(new THREE.Vector3(0.04, 0.04, 0.04), 0.1);
+      pX.material.opacity = Math.max(0.05, pX.material.opacity * 0.93);
+      arrowX.scale.lerp(new THREE.Vector3(0.05, 0.05, 0.05), 0.1);
+    } else {
+      pX.scale.lerp(new THREE.Vector3(1, 1, 1), 0.15);
+      pX.material.opacity = Math.min(0.92, pX.material.opacity + (0.92 - pX.material.opacity) * 0.15);
+      arrowX.scale.lerp(new THREE.Vector3(1, 1, 1), 0.15);
+    }
+    if (ringT < 1.2) {
+      ringT += dt * 1.6;
+      const sc = 0.3 + Math.min(ringT, 1) * 3.2;
+      noCloneRing.scale.set(sc, sc, sc);
+      noCloneRing.material.opacity = Math.max(0, 1 - ringT);
+    }
+  };
+
+  return {
+    nextStep: () => {
+      step = (step + 1) % 7;
+      if (step === 0) {
+        pX.visible = true; pA.visible = true;
+        pX.material.color.setHex(0xf59e0b);
+        pB.material.color.setHex(0xa855f7);
+        pB.material.emissive.setHex(0xa855f7);
+        arrowB.visible = false;
+        arrowX.visible = true;
+        destroyed = false;
+        targetBX = -0.8;
+      } else if (step === 2) {
+        targetBX = 3.4;
+      } else if (step === 3) {
+        pX.material.color.setHex(0x475569);
+        pX.material.emissive.setHex(0x1e293b);
+        pA.material.color.setHex(0x475569);
+        arrowX.visible = false;
+        destroyed = true;   // No-cloning: X'in bilgisi bu adımda yok edilir
+        ringT = 0;
+      } else if (step === 5) {
+        arrowB.visible = true;
+        arrowB.rotation.z = -0.6;
+      } else if (step === 6) {
+        pB.material.color.setHex(0xf59e0b);
+        pB.material.emissive.setHex(0xf59e0b);
+        arrowB.rotation.z = 0.6;
+      }
+
+      document.getElementById('status-sec5').innerHTML =
+        `<span class="tr">${stepTextsTr[step]}</span><span class="en">${stepTextsEn[step]}</span>`;
+      const nextLabelTr = step < 6 ? `Sonraki Adım (${step + 1} / 6)` : 'Başa Sar';
+      const nextLabelEn = step < 6 ? `Next Step (${step + 1} / 6)` : 'Restart';
+      document.getElementById('tp-next-btn').innerHTML =
+        `<span class="tr">${nextLabelTr}</span><span class="en">${nextLabelEn}</span>`;
+    },
+    reset: () => { step = 6; sim5.nextStep(); }
+  };
+})();
+
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  const elapsed = clock.getElapsedTime();
+
+  for (const s of activeScenes) {
+    if (!s.visible) continue;
+    s.controls.update();
+    s.update(dt, elapsed);
+    s.renderer.render(s.scene, s.camera);
+  }
+}
+animate();
+
+/* ---------- Konfeti + Kutlama Sesi ---------- */
+const confettiCanvas = document.getElementById('confetti-canvas');
+const confettiCtx = confettiCanvas.getContext('2d');
+let confettiParticles = [];
+function resizeConfetti(){ confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; }
+window.addEventListener('resize', resizeConfetti);
+resizeConfetti();
+
+function fireConfetti(count = 90) {
+  const colors = ['#38bdf8', '#a855f7', '#f59e0b', '#10b981', '#f43f5e'];
+  for (let i = 0; i < count; i++) {
+    confettiParticles.push({
+      x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 220,
+      y: confettiCanvas.height * 0.3 + (Math.random() - 0.5) * 60,
+      vx: (Math.random() - 0.5) * 9,
+      vy: -(Math.random() * 9 + 4),
+      size: Math.random() * 7 + 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      rot: Math.random() * Math.PI,
+      vr: (Math.random() - 0.5) * 0.3,
+      life: 0
+    });
+  }
+  if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiLoop); }
+}
+let confettiRunning = false;
+function confettiLoop() {
+  confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  confettiParticles.forEach(p => {
+    p.vy += 0.22; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+    confettiCtx.save();
+    confettiCtx.translate(p.x, p.y);
+    confettiCtx.rotate(p.rot);
+    confettiCtx.fillStyle = p.color;
+    confettiCtx.globalAlpha = Math.max(0, 1 - p.life / 130);
+    confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+    confettiCtx.restore();
+  });
+  confettiParticles = confettiParticles.filter(p => p.life < 130 && p.y < confettiCanvas.height + 40);
+  if (confettiParticles.length > 0) {
+    requestAnimationFrame(confettiLoop);
+  } else {
+    confettiRunning = false;
+  }
+}
+
+let audioCtx = null;
+function playCelebrationSound() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6 — kısa, neşeli bir arpej
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, now + i * 0.09);
+      gain.gain.linearRampToValueAtTime(0.18, now + i * 0.09 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.32);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now + i * 0.09);
+      osc.stop(now + i * 0.09 + 0.35);
+    });
+  } catch (e) { /* ses API'si yoksa sessizce geç */ }
+}
+function celebrate() { fireConfetti(100); playCelebrationSound(); }
+
+/* ---------- Sınav (Quiz) ---------- */
+const quizData = [
+  {
+    tr: 'Dolanık iki parçacık için "tek kuantum durumu" ne anlama gelir?',
+    en: 'What does "one quantum state" mean for two entangled particles?',
+    opts: [
+      { tr: 'Her biri kendi bağımsız durumuna sahiptir', en: 'Each has its own independent state', ok: false },
+      { tr: 'İkisi tek bir ortak dalga fonksiyonunu paylaşır', en: 'They share a single common wave function', ok: true },
+      { tr: 'Aralarında görünmez bir tel vardır', en: 'There is an invisible wire between them', ok: false }
+    ]
+  },
+  {
+    tr: 'Parçacık A ölçüldüğünde Parçacık B\'ye ne olur?',
+    en: 'What happens to Particle B when Particle A is measured?',
+    opts: [
+      { tr: 'Hiçbir şey, bağımsız kalır', en: 'Nothing, it stays independent', ok: false },
+      { tr: 'Bir sinyal bekleyip sonra zıt yöne döner', en: 'It waits for a signal, then turns opposite', ok: false },
+      { tr: 'Hiçbir sinyal olmadan anında zıt duruma kilitlenir', en: 'It instantly locks to the opposite state with no signal', ok: true }
+    ]
+  },
+  {
+    tr: 'Bell Teoremi\'ne göre kuantum korelasyonları klasik sınırı...',
+    en: 'According to Bell\'s theorem, quantum correlations ... the classical limit.',
+    opts: [
+      { tr: 'hiçbir zaman aşamaz', en: 'can never exceed', ok: false },
+      { tr: 'bazı açılarda aşabilir', en: 'can exceed it at certain angles', ok: true },
+      { tr: 'rastgele belirler', en: 'determine randomly', ok: false }
+    ]
+  },
+  {
+    tr: 'Alice kendi parçacığını zorlayarak Bob\'a mesaj gönderebilir mi?',
+    en: 'Can Alice send a message to Bob by forcing her own particle?',
+    opts: [
+      { tr: 'Evet, anında ışıktan hızlı gönderir', en: 'Yes, instantly, faster than light', ok: false },
+      { tr: 'Hayır, bunu yaparsa dolanıklık bozulur ve Bob rastgele gürültü görür', en: 'No — doing so breaks the entanglement and Bob only sees random noise', ok: true },
+      { tr: 'Sadece kısa mesafede mümkündür', en: 'Only over short distances', ok: false }
+    ]
+  },
+  {
+    tr: 'Kuantum ışınlanmada orijinal parçacığın durumuna ne olur?',
+    en: 'In quantum teleportation, what happens to the original particle\'s state?',
+    opts: [
+      { tr: 'Kopyalanır, hem orijinali hem kopyası kalır', en: 'It is copied — both the original and the copy remain', ok: false },
+      { tr: 'Kopyalama yasağı gereği geri döndürülemez biçimde yok olur', en: 'It is irreversibly destroyed, due to the no-cloning theorem', ok: true },
+      { tr: 'Değişmeden kalır', en: 'It remains unchanged', ok: false }
+    ]
+  }
+];
+let quizScore = 0, quizAnswered = 0;
+function renderQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+  quizData.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `
+      <div class="quiz-q"><span class="tr">${qi + 1}. ${q.tr}</span><span class="en">${qi + 1}. ${q.en}</span></div>
+      <div class="quiz-opts" id="quiz-opts-${qi}"></div>
+      <div class="quiz-feedback" id="quiz-feedback-${qi}"></div>
+    `;
+    container.appendChild(card);
+    const optsWrap = card.querySelector(`#quiz-opts-${qi}`);
+    q.opts.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-opt';
+      btn.innerHTML = `<span class="tr">${opt.tr}</span><span class="en">${opt.en}</span>`;
+      btn.addEventListener('click', () => answerQuiz(qi, oi, btn));
+      optsWrap.appendChild(btn);
+    });
+  });
+  updateQuizScore();
+}
+function answerQuiz(qi, oi, btn) {
+  const q = quizData[qi];
+  const opts = document.querySelectorAll(`#quiz-opts-${qi} .quiz-opt`);
+  if (opts[0].disabled) return; // zaten cevaplandı
+  opts.forEach((b, i) => {
+    b.disabled = true;
+    if (q.opts[i].ok) b.classList.add('correct');
+  });
+  const feedback = document.getElementById(`quiz-feedback-${qi}`);
+  quizAnswered++;
+  if (q.opts[oi].ok) {
+    quizScore++;
+    feedback.innerHTML = '<span class="tr">✅ Doğru! Harika iş.</span><span class="en">✅ Correct! Great job.</span>';
+    celebrate();
+  } else {
+    btn.classList.add('wrong');
+    feedback.innerHTML = '<span class="tr">❌ Doğru cevap işaretlendi — bir dahakine yakalarsın!</span><span class="en">❌ The correct answer is marked — you\'ll get it next time!</span>';
+  }
+  updateQuizScore();
+}
+function updateQuizScore() {
+  document.getElementById('quiz-score').innerHTML =
+    `<span class="tr">Skor: ${quizScore} / ${quizData.length}</span><span class="en">Score: ${quizScore} / ${quizData.length}</span>`;
+}
+renderQuiz();
+
+/* ---------- Mini Oyun: Dolanık Çiftleri Eşleştir ---------- */
+(function(){
+  const icons = ['🔵', '🟣', '🟠', '🟢'];
+  let deck = [...icons, ...icons]
+    .map(v => ({ v, id: Math.random() }))
+    .sort(() => Math.random() - 0.5);
+
+  const grid = document.getElementById('game-grid');
+  const statusEl = document.getElementById('game-status');
+  const winEl = document.getElementById('game-win');
+  let flipped = [];
+  let matchedCount = 0;
+  let moves = 0;
+  let lock = false;
+
+  function setStatus() {
+    statusEl.innerHTML =
+      `<span class="tr">Hamle: ${moves} | Eşleşen Çift: ${matchedCount} / ${icons.length}</span>` +
+      `<span class="en">Moves: ${moves} | Matched Pairs: ${matchedCount} / ${icons.length}</span>`;
+  }
+
+  function render() {
+    grid.innerHTML = '';
+    deck.forEach((card, idx) => {
+      const el = document.createElement('div');
+      el.className = 'game-card';
+      el.dataset.idx = idx;
+      el.textContent = '?';
+      el.addEventListener('click', () => flipCard(idx, el));
+      grid.appendChild(el);
+    });
+    setStatus();
+  }
+
+  function flipCard(idx, el) {
+    if (lock || el.classList.contains('matched') || el.classList.contains('flipped')) return;
+    el.classList.add('flipped');
+    el.textContent = deck[idx].v;
+    flipped.push({ idx, el });
+    if (flipped.length === 2) {
+      moves++;
+      lock = true;
+      const [a, b] = flipped;
+      if (deck[a.idx].v === deck[b.idx].v) {
+        a.el.classList.add('matched'); b.el.classList.add('matched');
+        matchedCount++;
+        flipped = [];
+        lock = false;
+        setStatus();
+        if (matchedCount === icons.length) {
+          winEl.classList.add('show');
+          celebrate();
+        }
+      } else {
+        setTimeout(() => {
+          a.el.classList.remove('flipped'); a.el.textContent = '?';
+          b.el.classList.remove('flipped'); b.el.textContent = '?';
+          flipped = [];
+          lock = false;
+          setStatus();
+        }, 700);
+      }
+    } else {
+      setStatus();
+    }
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
